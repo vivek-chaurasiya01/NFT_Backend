@@ -1,0 +1,262 @@
+{
+  "nft_system_complete_flow": {
+    "overview": {
+      "total_nfts": 500,
+      "total_batches": 125,
+      "nfts_per_batch": 4,
+      "phases": ["pre-launch", "trading", "blockchain"]
+    },
+
+    "phase_1_prelaunch": {
+      "description": "Admin creates 500 NFTs, users buy max 2 NFTs each at $10",
+      "price_per_nft": 10,
+      "max_per_user": 2,
+      "batch_system": {
+        "total_batches": 125,
+        "nfts_per_batch": 4,
+        "batch_unlock": "Next batch unlocks when current batch (4 NFTs) is sold out"
+      },
+      "conditions": {
+        "user_limit": "Maximum 2 NFTs per user",
+        "batch_progression": "Only current active batch NFTs are available",
+        "price": "Fixed $10 per NFT",
+        "balance_check": "User must have sufficient balance"
+      },
+      "api": "POST /api/nft/buy-prelaunch",
+      "flow": [
+        "1. Admin initializes system - creates 500 NFTs in 125 batches",
+        "2. Only Batch 1 (4 NFTs) is active initially", 
+        "3. Users buy NFTs from active batch only",
+        "4. When batch sells out (4 NFTs sold), next batch unlocks",
+        "5. Process continues until all 500 NFTs sold"
+      ]
+    },
+
+    "phase_2_trading": {
+      "description": "Buy 1 Get 1 Free system with Hold/Sell mechanism",
+      "price": 20,
+      "mechanism": "Buy $20 → Get 2 NFTs ($10 each) → 1 Hold + 1 Sell",
+      "conditions": {
+        "buy_price": "$20 for 2 NFTs",
+        "nft_split": "Each NFT worth $10",
+        "hold_nft": "Cannot be sold, permanent hold",
+        "sell_nft": "Can be sold for $20",
+        "previous_hold_conversion": "All previous hold NFTs become sell NFTs when buying new"
+      },
+      "selling_rules": {
+        "sell_price": "$20 fixed",
+        "selling_locked": "Until all 500 admin NFTs are sold",
+        "minimum_hold": "Must always keep at least 1 hold NFT",
+        "distribution": {
+          "user_share": "40% = $8",
+          "company_share": "40% = $8", 
+          "parent_share": "20% = $4 (divided among all parents in MLM chain)"
+        }
+      },
+      "apis": {
+        "buy": "POST /api/nft/buy-trading",
+        "sell": "DELETE /api/nft/sell/:nftId"
+      }
+    },
+
+    "phase_3_blockchain": {
+      "description": "Burn NFTs to get blockchain tokens",
+      "burn_ratio": "40% of NFTs burned",
+      "token_price": "$0.25 per token",
+      "total_supply": "40,000,000 tokens",
+      "api": "POST /api/nft/burn"
+    },
+
+    "admin_flow": {
+      "step_1_initialize": {
+        "api": "POST /api/nft/initialize",
+        "description": "Creates 500 NFTs in 125 batches",
+        "result": "NFT system ready, Batch 1 active"
+      },
+      "step_2_monitor": {
+        "api": "GET /api/nft/status", 
+        "description": "Check system status and progress"
+      },
+      "step_3_phase_control": {
+        "trading_phase": "Automatic when conditions met",
+        "blockchain_phase": "POST /api/nft/launch-blockchain"
+      }
+    },
+
+    "user_flow": {
+      "phase_1_prelaunch": {
+        "step_1": "Check marketplace: GET /api/nft/marketplace",
+        "step_2": "Buy NFT: POST /api/nft/buy-prelaunch",
+        "step_3": "View owned NFTs: GET /api/nft/my-nfts",
+        "conditions": [
+          "Max 2 NFTs per user",
+          "Only from active batch",
+          "Must have $10 balance",
+          "NFT goes to user's wallet"
+        ]
+      },
+      "phase_2_trading": {
+        "buying": {
+          "step_1": "Buy trading NFTs: POST /api/nft/buy-trading",
+          "step_2": "Receive 2 NFTs: 1 Hold + 1 Sell",
+          "step_3": "Previous hold NFTs become sell NFTs"
+        },
+        "selling": {
+          "step_1": "Check sellable NFTs (holdStatus: 'sell')",
+          "step_2": "Sell NFT: DELETE /api/nft/sell/:nftId", 
+          "step_3": "Receive $8 (40% of $20)",
+          "conditions": [
+            "Can only sell 'sell' status NFTs",
+            "Must keep at least 1 hold NFT",
+            "Selling locked until all 500 admin NFTs sold"
+          ]
+        }
+      },
+      "phase_3_blockchain": {
+        "step_1": "Burn NFTs: POST /api/nft/burn",
+        "step_2": "Receive blockchain tokens"
+      }
+    },
+
+    "api_endpoints": {
+      "system_management": {
+        "initialize": {
+          "method": "POST",
+          "url": "/api/nft/initialize",
+          "description": "Initialize NFT system with 500 NFTs",
+          "auth": "Required"
+        },
+        "status": {
+          "method": "GET", 
+          "url": "/api/nft/status",
+          "description": "Get system status and phase info",
+          "auth": "Required"
+        }
+      },
+      "marketplace": {
+        "get_marketplace": {
+          "method": "GET",
+          "url": "/api/nft/marketplace", 
+          "description": "Get available NFTs from current active batch",
+          "auth": "Required"
+        }
+      },
+      "user_actions": {
+        "buy_prelaunch": {
+          "method": "POST",
+          "url": "/api/nft/buy-prelaunch",
+          "description": "Buy NFT in pre-launch phase",
+          "auth": "Required",
+          "conditions": ["Max 2 per user", "$10 price", "Active batch only"]
+        },
+        "buy_trading": {
+          "method": "POST", 
+          "url": "/api/nft/buy-trading",
+          "description": "Buy trading NFTs (Buy 1 Get 1 Free)",
+          "auth": "Required",
+          "conditions": ["$20 price", "Get 2 NFTs", "1 Hold + 1 Sell"]
+        },
+        "sell_nft": {
+          "method": "DELETE",
+          "url": "/api/nft/sell/:nftId",
+          "description": "Sell NFT for $20",
+          "auth": "Required", 
+          "conditions": ["Only sell-status NFTs", "Keep 1 hold NFT", "Admin NFTs must be sold out"]
+        },
+        "my_nfts": {
+          "method": "GET",
+          "url": "/api/nft/my-nfts",
+          "description": "Get user's NFTs with stats",
+          "auth": "Required"
+        },
+        "stake_nft": {
+          "method": "POST",
+          "url": "/api/nft/stake", 
+          "description": "Stake NFT",
+          "auth": "Required"
+        },
+        "burn_nft": {
+          "method": "POST",
+          "url": "/api/nft/burn",
+          "description": "Burn NFT for blockchain tokens",
+          "auth": "Required"
+        }
+      }
+    },
+
+    "conditions_and_rules": {
+      "prelaunch_phase": [
+        "User can buy maximum 2 NFTs",
+        "Price is fixed at $10 per NFT", 
+        "Only current active batch NFTs available",
+        "Next batch unlocks when current batch (4 NFTs) sold out",
+        "User must have sufficient balance",
+        "NFT ownership transfers to user immediately"
+      ],
+      "trading_phase": [
+        "Buy price is $20 for 2 NFTs ($10 each)",
+        "Always get 1 Hold NFT + 1 Sell NFT",
+        "Previous hold NFTs automatically become sell NFTs",
+        "Sell price is fixed at $20",
+        "User gets 40% ($8), Company gets 40% ($8), Parents get 20% ($4)",
+        "Can only sell NFTs with 'sell' status",
+        "Must always keep at least 1 hold NFT",
+        "Selling is locked until all 500 admin NFTs are sold"
+      ],
+      "blockchain_phase": [
+        "Burn NFTs to get blockchain tokens",
+        "40% burn ratio",
+        "Token price: $0.25",
+        "Total supply: 40,000,000 tokens"
+      ],
+      "mlm_distribution": [
+        "20% of NFT sale goes to parents",
+        "Divided equally among all parents in chain (up to 10 levels)",
+        "If no parents, 20% goes to company",
+        "Each parent gets equal share regardless of level"
+      ]
+    },
+
+    "example_scenarios": {
+      "scenario_1_prelaunch_buying": {
+        "user_action": "Buy pre-launch NFT",
+        "conditions": "User has $10 balance, hasn't bought 2 NFTs yet",
+        "process": [
+          "1. User calls POST /api/nft/buy-prelaunch",
+          "2. System checks user limit (max 2)",
+          "3. System finds available NFT from active batch",
+          "4. Deducts $10 from user balance",
+          "5. Transfers NFT to user",
+          "6. Updates batch progress",
+          "7. Unlocks next batch if current batch sold out"
+        ],
+        "result": "User owns NFT, balance reduced by $10"
+      },
+      "scenario_2_trading_buying": {
+        "user_action": "Buy trading NFTs",
+        "conditions": "User has $20 balance, trading phase active",
+        "process": [
+          "1. User calls POST /api/nft/buy-trading",
+          "2. System converts all user's hold NFTs to sell NFTs",
+          "3. Creates 2 new NFTs: 1 Hold + 1 Sell",
+          "4. Deducts $20 from user balance",
+          "5. Assigns NFTs to user"
+        ],
+        "result": "User gets 2 new NFTs, previous holds become sellable"
+      },
+      "scenario_3_trading_selling": {
+        "user_action": "Sell NFT for $20",
+        "conditions": "NFT has 'sell' status, user keeps 1 hold NFT, admin NFTs sold out",
+        "process": [
+          "1. User calls DELETE /api/nft/sell/:nftId",
+          "2. System validates NFT can be sold",
+          "3. User gets $8 (40%)",
+          "4. Company gets $8 (40%)",
+          "5. Parents get $4 (20%) divided equally",
+          "6. NFT returns to marketplace"
+        ],
+        "result": "User balance +$8, parents get bonuses, NFT available for others"
+      }
+    }
+  }
+}

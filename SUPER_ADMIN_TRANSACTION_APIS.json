@@ -1,0 +1,296 @@
+{
+  "info": {
+    "name": "Super Admin Transaction APIs - Complete Collection",
+    "description": "All Super Admin APIs related to transactions, balance, and financial data",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "superToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Super Admin Authentication",
+      "item": [
+        {
+          "name": "Super Admin Register",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Super Admin\",\n  \"email\": \"superadmin@example.com\",\n  \"password\": \"superpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "register"]
+            }
+          }
+        },
+        {
+          "name": "Super Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@example.com\",\n  \"password\": \"superpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('superToken', jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Company Financial Data",
+      "item": [
+        {
+          "name": "Get Company Balance",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{superToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/company-balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "company-balance"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"companyBalance\": 50000,\n  \"totalIncome\": 75000,\n  \"totalExpenses\": 25000,\n  \"lastUpdated\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Company Transactions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/company-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "company-transactions"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"transactions\": [\n    {\n      \"_id\": \"64f1234567890abcdef12345\",\n      \"type\": \"registration_fee\",\n      \"amount\": 7,\n      \"description\": \"Registration fee from user\",\n      \"userId\": \"64f1234567890abcdef12346\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    }\n  ],\n  \"totalAmount\": 50000,\n  \"count\": 150\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Admin Balance",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{superToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/admin-balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "admin-balance"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. All System Transactions",
+      "item": [
+        {
+          "name": "Get All Transactions (BEST - Complete)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{superToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/all-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "all-transactions"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"transactions\": [\n    {\n      \"_id\": \"64f1234567890abcdef12345\",\n      \"userId\": \"64f1234567890abcdef12346\",\n      \"type\": \"nft_purchase\",\n      \"amount\": 10,\n      \"status\": \"completed\",\n      \"description\": \"NFT Purchase - Batch 1\",\n      \"txHash\": \"0x1234567890abcdef\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n      \"user\": {\n        \"name\": \"Test User\",\n        \"email\": \"test@example.com\"\n      }\n    }\n  ],\n  \"totalTransactions\": 500,\n  \"totalAmount\": 25000\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Detailed Transactions (MOST COMPLETE)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{superToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/detailed-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "detailed-transactions"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"transactions\": [\n    {\n      \"_id\": \"64f1234567890abcdef12345\",\n      \"userId\": \"64f1234567890abcdef12346\",\n      \"type\": \"nft_purchase\",\n      \"amount\": 10,\n      \"status\": \"completed\",\n      \"description\": \"NFT Purchase - Batch 1\",\n      \"txHash\": \"0x1234567890abcdef\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n      \"updatedAt\": \"2024-01-15T10:30:00.000Z\",\n      \"user\": {\n        \"_id\": \"64f1234567890abcdef12346\",\n        \"name\": \"Test User\",\n        \"email\": \"test@example.com\",\n        \"referralCode\": \"TU123456\",\n        \"balance\": 100\n      },\n      \"nftDetails\": {\n        \"nftId\": \"NFT_BATCH_1_1\",\n        \"batchId\": 1,\n        \"phase\": \"pre-launch\"\n      },\n      \"mlmDistribution\": [\n        {\n          \"level\": 1,\n          \"parentId\": \"64f1234567890abcdef12347\",\n          \"amount\": 1,\n          \"percentage\": 10\n        }\n      ]\n    }\n  ],\n  \"summary\": {\n    \"totalTransactions\": 500,\n    \"totalAmount\": 25000,\n    \"byType\": {\n      \"nft_purchase\": 200,\n      \"registration_fee\": 150,\n      \"mlm_bonus\": 100,\n      \"withdrawal\": 50\n    },\n    \"byStatus\": {\n      \"completed\": 450,\n      \"pending\": 30,\n      \"failed\": 20\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Transaction Stats",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{superToken}}"}],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/transaction-stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "transaction-stats"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"stats\": {\n    \"totalTransactions\": 500,\n    \"totalAmount\": 25000,\n    \"todayTransactions\": 25,\n    \"todayAmount\": 1250,\n    \"weeklyTransactions\": 150,\n    \"weeklyAmount\": 7500,\n    \"monthlyTransactions\": 400,\n    \"monthlyAmount\": 20000,\n    \"transactionTypes\": {\n      \"nft_purchase\": {\n        \"count\": 200,\n        \"amount\": 15000\n      },\n      \"registration_fee\": {\n        \"count\": 150,\n        \"amount\": 5000\n      },\n      \"mlm_bonus\": {\n        \"count\": 100,\n        \"amount\": 3000\n      },\n      \"withdrawal\": {\n        \"count\": 50,\n        \"amount\": 2000\n      }\n    },\n    \"statusBreakdown\": {\n      \"completed\": 450,\n      \"pending\": 30,\n      \"failed\": 20\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. MLM & User Data",
+      "item": [
+        {
+          "name": "Get MLM Summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/mlm-summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "mlm-summary"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"mlmSummary\": {\n    \"totalUsers\": 500,\n    \"totalMLMEarnings\": 15000,\n    \"totalLevels\": 10,\n    \"activeReferrers\": 200,\n    \"topEarners\": [\n      {\n        \"userId\": \"64f1234567890abcdef12345\",\n        \"name\": \"Top User\",\n        \"totalEarnings\": 500,\n        \"referrals\": 25\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Complete MLM Tree",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/complete-mlm-tree",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "complete-mlm-tree"]
+            }
+          }
+        },
+        {
+          "name": "Get MLM Path for User",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/mlm-path/64f1234567890abcdef12345",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "mlm-path", "64f1234567890abcdef12345"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Quick Test APIs",
+      "item": [
+        {
+          "name": "Test All Transaction APIs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Test script to run all transaction APIs",
+                  "console.log('Testing Super Admin Transaction APIs...');",
+                  "",
+                  "// Test Company Balance",
+                  "pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('baseUrl') + '/api/SuperAdmin/company-balance',",
+                  "    method: 'GET',",
+                  "    header: {",
+                  "        'Authorization': 'Bearer ' + pm.collectionVariables.get('superToken')",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    console.log('Company Balance:', res.json());",
+                  "});",
+                  "",
+                  "// Test All Transactions",
+                  "pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('baseUrl') + '/api/SuperAdmin/all-transactions',",
+                  "    method: 'GET',",
+                  "    header: {",
+                  "        'Authorization': 'Bearer ' + pm.collectionVariables.get('superToken')",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    console.log('All Transactions:', res.json());",
+                  "});",
+                  "",
+                  "// Test Transaction Stats",
+                  "pm.sendRequest({",
+                  "    url: pm.collectionVariables.get('baseUrl') + '/api/SuperAdmin/transaction-stats',",
+                  "    method: 'GET',",
+                  "    header: {",
+                  "        'Authorization': 'Bearer ' + pm.collectionVariables.get('superToken')",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    console.log('Transaction Stats:', res.json());",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["test"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

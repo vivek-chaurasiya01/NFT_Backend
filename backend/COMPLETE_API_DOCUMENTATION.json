@@ -1,0 +1,662 @@
+{
+  "completeBackendApiDocumentation": {
+    "title": "Complete MLM Backend API Documentation",
+    "description": "Comprehensive API documentation for all controllers in the MLM system",
+    "baseUrl": "http://localhost:5000/api",
+    "controllers": {
+      "authController": {
+        "title": "Authentication Controller",
+        "baseRoute": "/auth",
+        "endpoints": [
+          {
+            "id": 1,
+            "name": "User Register",
+            "method": "POST",
+            "endpoint": "/register",
+            "description": "Register a new user with MLM referral system",
+            "requestBody": {
+              "name": "string (required)",
+              "email": "string (required)",
+              "mobile": "string (required)",
+              "password": "string (required)",
+              "walletAddress": "string (required) - Must start with 0x and be 42 chars",
+              "referralCode": "string (optional) - Parent's referral code"
+            },
+            "sampleRequest": {
+              "name": "John Doe",
+              "email": "john@example.com",
+              "mobile": "1234567890",
+              "password": "password123",
+              "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+              "referralCode": "ABC123"
+            },
+            "sampleResponse": {
+              "message": "User registered successfully",
+              "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+              "user": {
+                "id": "675a1b2c3d4e5f6789012345",
+                "name": "John Doe",
+                "email": "john@example.com",
+                "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+                "referralCode": "XYZ789",
+                "isActive": false,
+                "balance": 0
+              }
+            },
+            "mlmLogic": "Registration fee $10 distributed: $1 to each parent (max 10 levels), remainder to company",
+            "curl": "curl -X POST http://localhost:5000/api/auth/register -H \"Content-Type: application/json\" -d '{\"name\":\"John Doe\",\"email\":\"john@example.com\",\"mobile\":\"1234567890\",\"password\":\"password123\",\"walletAddress\":\"0x1234567890abcdef1234567890abcdef12345678\",\"referralCode\":\"ABC123\"}'"
+          },
+          {
+            "id": 2,
+            "name": "User Login",
+            "method": "POST",
+            "endpoint": "/login",
+            "description": "Login user and get JWT token",
+            "requestBody": {
+              "email": "string (required)",
+              "password": "string (required)"
+            },
+            "sampleRequest": {
+              "email": "john@example.com",
+              "password": "password123"
+            },
+            "sampleResponse": {
+              "message": "Login successful",
+              "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+              "user": {
+                "id": "675a1b2c3d4e5f6789012345",
+                "name": "John Doe",
+                "email": "john@example.com",
+                "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+                "referralCode": "XYZ789",
+                "isActive": true,
+                "balance": 25.50
+              }
+            },
+            "curl": "curl -X POST http://localhost:5000/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"john@example.com\",\"password\":\"password123\"}'"
+          },
+          {
+            "id": 3,
+            "name": "Get All Users",
+            "method": "GET",
+            "endpoint": "/users",
+            "description": "Get list of all registered users (Admin only)",
+            "sampleResponse": {
+              "success": true,
+              "data": [
+                {
+                  "_id": "675a1b2c3d4e5f6789012345",
+                  "name": "John Doe",
+                  "email": "john@example.com",
+                  "referralCode": "XYZ789",
+                  "isActive": true,
+                  "balance": 25.50,
+                  "createdAt": "2024-01-15T10:30:00.000Z"
+                }
+              ]
+            },
+            "curl": "curl -X GET http://localhost:5000/api/auth/users"
+          },
+          {
+            "id": 4,
+            "name": "Delete User",
+            "method": "DELETE",
+            "endpoint": "/users/:id",
+            "description": "Delete a user by ID (Admin only)",
+            "parameters": {
+              "id": "string (required) - User ID in URL path"
+            },
+            "sampleResponse": {
+              "message": "User deleted successfully"
+            },
+            "curl": "curl -X DELETE http://localhost:5000/api/auth/users/675a1b2c3d4e5f6789012345"
+          }
+        ]
+      },
+      "userController": {
+        "title": "User Management Controller",
+        "baseRoute": "/user",
+        "authRequired": true,
+        "endpoints": [
+          {
+            "id": 5,
+            "name": "Get User Profile",
+            "method": "GET",
+            "endpoint": "/profile",
+            "description": "Get current user's profile with team members",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "user": {
+                "id": "675a1b2c3d4e5f6789012345",
+                "name": "John Doe",
+                "email": "john@example.com",
+                "referralCode": "XYZ789",
+                "balance": 25.50,
+                "isActive": true,
+                "teamMembers": [
+                  {
+                    "name": "Jane Smith",
+                    "email": "jane@example.com",
+                    "isActive": true
+                  }
+                ]
+              }
+            },
+            "curl": "curl -X GET http://localhost:5000/api/user/profile -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 6,
+            "name": "Get MLM Tree",
+            "method": "GET",
+            "endpoint": "/mlm-tree",
+            "description": "Get user's MLM tree structure with direct referrals",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "tree": {
+                "user": {
+                  "name": "John Doe",
+                  "referralCode": "XYZ789",
+                  "totalEarnings": 125.50
+                },
+                "directReferrals": [
+                  {
+                    "name": "Jane Smith",
+                    "email": "jane@example.com",
+                    "isActive": true,
+                    "createdAt": "2024-01-20T10:30:00.000Z",
+                    "totalEarnings": 50.25
+                  }
+                ]
+              }
+            },
+            "curl": "curl -X GET http://localhost:5000/api/user/mlm-tree -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 7,
+            "name": "Get MLM Earnings",
+            "method": "GET",
+            "endpoint": "/mlm-earnings",
+            "description": "Get detailed MLM earnings by level",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "earnings": [
+                {
+                  "level": 1,
+                  "amount": 15.00,
+                  "count": 15
+                },
+                {
+                  "level": 2,
+                  "amount": 8.00,
+                  "count": 8
+                }
+              ],
+              "stats": {
+                "totalReferrals": 25,
+                "activeReferrals": 20,
+                "totalEarnings": 125.50,
+                "missedEarnings": 5.00,
+                "referralCode": "XYZ789"
+              }
+            },
+            "curl": "curl -X GET http://localhost:5000/api/user/mlm-earnings -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 8,
+            "name": "Get Team Members",
+            "method": "GET",
+            "endpoint": "/team",
+            "description": "Get user's direct team members",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "teamMembers": [
+                {
+                  "name": "Jane Smith",
+                  "email": "jane@example.com",
+                  "isActive": true,
+                  "createdAt": "2024-01-20T10:30:00.000Z"
+                }
+              ]
+            },
+            "curl": "curl -X GET http://localhost:5000/api/user/team -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 9,
+            "name": "Get User Transactions",
+            "method": "GET",
+            "endpoint": "/transactions",
+            "description": "Get user's transaction history (last 50)",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "transactions": [
+                {
+                  "_id": "675a1b2c3d4e5f6789012346",
+                  "type": "referral_bonus",
+                  "amount": 1.00,
+                  "status": "completed",
+                  "description": "Level 1 referral bonus from Jane Smith registration",
+                  "createdAt": "2024-01-20T10:30:00.000Z"
+                }
+              ]
+            },
+            "curl": "curl -X GET http://localhost:5000/api/user/transactions -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 10,
+            "name": "Get Dashboard Stats",
+            "method": "GET",
+            "endpoint": "/dashboard",
+            "description": "Get comprehensive dashboard statistics",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "stats": {
+                "balance": 125.50,
+                "totalEarnings": 200.75,
+                "teamSize": 15,
+                "activeTeamMembers": 12,
+                "totalTransactions": 45,
+                "nftCount": 3,
+                "dailyInvestment": 50.00,
+                "totalInvestment": 500.00,
+                "currentPlan": "plan50",
+                "planLimits": {
+                  "dailyLimit": 500,
+                  "totalLimit": 5000
+                },
+                "recentTransactions": []
+              }
+            },
+            "curl": "curl -X GET http://localhost:5000/api/user/dashboard -H \"Authorization: Bearer JWT_TOKEN\""
+          }
+        ]
+      },
+      "nftController": {
+        "title": "NFT Management Controller",
+        "baseRoute": "/nft",
+        "authRequired": true,
+        "endpoints": [
+          {
+            "id": 11,
+            "name": "Get NFT Marketplace",
+            "method": "GET",
+            "endpoint": "/marketplace",
+            "description": "Get available NFTs for purchase from current batch",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "nfts": [
+                {
+                  "_id": "675a1b2c3d4e5f6789012347",
+                  "nftId": "NFT_1705312200000_675a1b2c3d4e5f6789012345",
+                  "batchId": 1,
+                  "buyPrice": 10,
+                  "sellPrice": 20,
+                  "status": "listed"
+                }
+              ],
+              "batch": {
+                "batchNumber": 1,
+                "isActive": true,
+                "isUnlocked": true,
+                "soldNFTs": 2
+              }
+            },
+            "curl": "curl -X GET http://localhost:5000/api/nft/marketplace -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 12,
+            "name": "Buy NFT",
+            "method": "POST",
+            "endpoint": "/buy",
+            "description": "Purchase an NFT from marketplace (costs $10)",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "message": "NFT purchased successfully",
+              "nft": {
+                "nftId": "NFT_1705312200000_675a1b2c3d4e5f6789012345",
+                "batchId": 1,
+                "buyPrice": 10,
+                "sellPrice": 20,
+                "status": "hold"
+              },
+              "newBalance": 115.50
+            },
+            "businessLogic": "User must be active, not frozen, within daily investment limits",
+            "curl": "curl -X POST http://localhost:5000/api/nft/buy -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 13,
+            "name": "Sell NFT",
+            "method": "POST",
+            "endpoint": "/sell/:nftId",
+            "description": "Sell an NFT (generates 2x price, splits 40% user, 40% company, 20% parent)",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "parameters": {
+              "nftId": "string (required) - NFT ID in URL path"
+            },
+            "sampleResponse": {
+              "message": "NFT sold successfully",
+              "soldPrice": 20,
+              "userShare": 8.0,
+              "companyShare": 8.0,
+              "parentShare": 4.0,
+              "profit": -2.0,
+              "newNFTs": [
+                {
+                  "nftId": "NFT_1705312200001_1_675a1b2c3d4e5f6789012345",
+                  "status": "locked",
+                  "buyPrice": 10,
+                  "sellPrice": 20
+                },
+                {
+                  "nftId": "NFT_1705312200001_2_675a1b2c3d4e5f6789012345",
+                  "status": "listed",
+                  "buyPrice": 10,
+                  "sellPrice": 20
+                }
+              ],
+              "newBalance": 123.50
+            },
+            "businessLogic": "Generates 2 new NFTs at half price each, distributes money as 40%-40%-20%",
+            "curl": "curl -X POST http://localhost:5000/api/nft/sell/NFT_1705312200000_675a1b2c3d4e5f6789012345 -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 14,
+            "name": "Get My NFTs",
+            "method": "GET",
+            "endpoint": "/my-nfts",
+            "description": "Get user's NFT collection with statistics",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "nfts": [
+                {
+                  "nftId": "NFT_1705312200000_675a1b2c3d4e5f6789012345",
+                  "batchId": 1,
+                  "buyPrice": 10,
+                  "sellPrice": 20,
+                  "status": "hold",
+                  "profit": 0,
+                  "createdAt": "2024-01-15T10:30:00.000Z"
+                }
+              ],
+              "stats": {
+                "total": 5,
+                "holding": 2,
+                "locked": 1,
+                "listed": 1,
+                "sold": 1,
+                "totalProfit": 15.50
+              }
+            },
+            "curl": "curl -X GET http://localhost:5000/api/nft/my-nfts -H \"Authorization: Bearer JWT_TOKEN\""
+          }
+        ]
+      },
+      "packageController": {
+        "title": "Investment Package Controller",
+        "baseRoute": "/package",
+        "authRequired": true,
+        "endpoints": [
+          {
+            "id": 15,
+            "name": "Get Investment Plans",
+            "method": "GET",
+            "endpoint": "/plans",
+            "description": "Get all available investment plans with user's current status",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "plans": {
+                "basic": {
+                  "amount": 10,
+                  "dailyLimit": 100,
+                  "totalLimit": 1000
+                },
+                "plan25": {
+                  "amount": 25,
+                  "dailyLimit": 250,
+                  "totalLimit": 2500
+                },
+                "plan50": {
+                  "amount": 50,
+                  "dailyLimit": 500,
+                  "totalLimit": 5000
+                },
+                "plan100": {
+                  "amount": 100,
+                  "dailyLimit": 1000,
+                  "totalLimit": 10000
+                },
+                "plan250": {
+                  "amount": 250,
+                  "dailyLimit": 2500,
+                  "totalLimit": 25000
+                },
+                "plan500": {
+                  "amount": 500,
+                  "dailyLimit": 5000,
+                  "totalLimit": 50000
+                }
+              },
+              "currentPlan": "basic",
+              "currentLimits": {
+                "dailyLimit": 100,
+                "totalLimit": 1000
+              },
+              "dailyInvestment": 30,
+              "totalInvestment": 150,
+              "userBalance": 125.50
+            },
+            "curl": "curl -X GET http://localhost:5000/api/package/plans -H \"Authorization: Bearer JWT_TOKEN\""
+          },
+          {
+            "id": 16,
+            "name": "Upgrade Plan",
+            "method": "POST",
+            "endpoint": "/upgrade",
+            "description": "Upgrade to a higher investment plan",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "requestBody": {
+              "planType": "string (required) - Plan type (plan25, plan50, plan100, plan250, plan500)"
+            },
+            "sampleRequest": {
+              "planType": "plan50"
+            },
+            "sampleResponse": {
+              "message": "Plan upgraded successfully",
+              "package": {
+                "_id": "675a1b2c3d4e5f6789012348",
+                "userId": "675a1b2c3d4e5f6789012345",
+                "packageType": "plan50",
+                "amount": 50,
+                "status": "active",
+                "createdAt": "2024-01-15T10:30:00.000Z"
+              },
+              "newBalance": 75.50,
+              "newLimits": {
+                "dailyLimit": 500,
+                "totalLimit": 5000
+              }
+            },
+            "businessLogic": "Payment goes to company wallet, old packages expire, new limits apply",
+            "curl": "curl -X POST http://localhost:5000/api/package/upgrade -H \"Authorization: Bearer JWT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"planType\":\"plan50\"}'"
+          },
+          {
+            "id": 17,
+            "name": "Get Current Package",
+            "method": "GET",
+            "endpoint": "/current",
+            "description": "Get user's current active package details",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "currentPlan": "plan50",
+              "planLimits": {
+                "dailyLimit": 500,
+                "totalLimit": 5000
+              },
+              "dailyInvestment": 150,
+              "totalInvestment": 800,
+              "package": {
+                "_id": "675a1b2c3d4e5f6789012348",
+                "packageType": "plan50",
+                "amount": 50,
+                "status": "active",
+                "createdAt": "2024-01-15T10:30:00.000Z"
+              }
+            },
+            "curl": "curl -X GET http://localhost:5000/api/package/current -H \"Authorization: Bearer JWT_TOKEN\""
+          }
+        ]
+      },
+      "walletController": {
+        "title": "Wallet Management Controller",
+        "baseRoute": "/wallet",
+        "authRequired": true,
+        "endpoints": [
+          {
+            "id": 18,
+            "name": "Activate Wallet",
+            "method": "POST",
+            "endpoint": "/activate",
+            "description": "Activate user account with payment (triggers MLM distribution)",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "requestBody": {
+              "txHash": "string (required) - Transaction hash",
+              "walletAddress": "string (required) - Wallet address"
+            },
+            "sampleRequest": {
+              "txHash": "0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+              "walletAddress": "0x1234567890abcdef1234567890abcdef12345678"
+            },
+            "sampleResponse": {
+              "message": "Account activated successfully",
+              "user": {
+                "id": "675a1b2c3d4e5f6789012345",
+                "isActive": true,
+                "balance": 0
+              }
+            },
+            "businessLogic": "$10 to company wallet, then $1 to each parent (max 10), user gets $0 balance",
+            "curl": "curl -X POST http://localhost:5000/api/wallet/activate -H \"Authorization: Bearer JWT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"txHash\":\"0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890\",\"walletAddress\":\"0x1234567890abcdef1234567890abcdef12345678\"}'"
+          },
+          {
+            "id": 19,
+            "name": "Withdraw Funds",
+            "method": "POST",
+            "endpoint": "/withdraw",
+            "description": "Request withdrawal of funds (minimum $5)",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "requestBody": {
+              "amount": "number (required) - Amount to withdraw (min $5)",
+              "walletAddress": "string (required) - Destination wallet address"
+            },
+            "sampleRequest": {
+              "amount": 25.50,
+              "walletAddress": "0x1234567890abcdef1234567890abcdef12345678"
+            },
+            "sampleResponse": {
+              "message": "Withdrawal request submitted",
+              "transaction": {
+                "id": "675a1b2c3d4e5f6789012349",
+                "amount": 25.50,
+                "status": "pending"
+              }
+            },
+            "curl": "curl -X POST http://localhost:5000/api/wallet/withdraw -H \"Authorization: Bearer JWT_TOKEN\" -H \"Content-Type: application/json\" -d '{\"amount\":25.50,\"walletAddress\":\"0x1234567890abcdef1234567890abcdef12345678\"}'"
+          },
+          {
+            "id": 20,
+            "name": "Get Balance",
+            "method": "GET",
+            "endpoint": "/balance",
+            "description": "Get user's current wallet balance and earnings",
+            "headers": {
+              "Authorization": "Bearer JWT_TOKEN"
+            },
+            "sampleResponse": {
+              "balance": 125.50,
+              "totalEarnings": 200.75,
+              "isActive": true
+            },
+            "curl": "curl -X GET http://localhost:5000/api/wallet/balance -H \"Authorization: Bearer JWT_TOKEN\""
+          }
+        ]
+      },
+      "superAdminController": {
+        "title": "Super Admin Controller",
+        "baseRoute": "/SuperAdmin",
+        "description": "Already documented in previous file - includes MLM hierarchy, company transactions, user management"
+      }
+    },
+    "mlmBusinessLogic": {
+      "registration": {
+        "fee": "$10",
+        "distribution": "Max 10 parents get $1 each, remainder to company wallet",
+        "userBalance": "$0 after activation"
+      },
+      "nftSales": {
+        "sellPrice": "2x buy price",
+        "distribution": "40% user, 40% company, 20% parent",
+        "newNFTs": "2 NFTs generated at half price each"
+      },
+      "packageUpgrades": {
+        "payment": "Full amount to company wallet",
+        "limits": "New daily and total investment limits apply"
+      },
+      "parentLimits": {
+        "maxLevels": 10,
+        "bonusPerLevel": "$1 for registration, 20% for NFT sales"
+      }
+    },
+    "authenticationFlow": {
+      "registration": "User registers → Gets JWT token → Account inactive until payment",
+      "activation": "User pays $10 → Account activated → MLM distribution triggered",
+      "login": "Email/password → JWT token → Access to all features"
+    },
+    "errorHandling": {
+      "commonErrors": [
+        "400 - Bad Request (missing fields, invalid data)",
+        "401 - Unauthorized (invalid token, not logged in)",
+        "404 - Not Found (user/resource not found)",
+        "500 - Server Error (database/system errors)"
+      ]
+    },
+    "testingCommands": {
+      "createMLMChain": [
+        "1. Register User A (root)",
+        "2. Register User B with A's referral code",
+        "3. Register User C with B's referral code",
+        "4. Register User D with C's referral code",
+        "5. Activate all users to see MLM distribution"
+      ]
+    }
+  }
+}

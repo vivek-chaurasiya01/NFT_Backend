@@ -1,0 +1,512 @@
+{
+  "info": {
+    "name": "NFT Complete API Collection",
+    "description": "Complete API collection from registration to NFT operations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\",\n  \"referralCode\": \"REF123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\",\n  \"referralCode\": \"REF123\"\n}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"message\": \"User registered successfully\",\n  \"user\": {\n    \"_id\": \"64f1234567890abcdef12345\",\n    \"name\": \"Test User\",\n    \"email\": \"test@example.com\",\n    \"referralCode\": \"TU123456\",\n    \"balance\": 0,\n    \"isActive\": true\n  },\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Login successful\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2NGYxMjM0NTY3ODkwYWJjZGVmMTIzNDUiLCJpYXQiOjE2OTM0NTY3ODksImV4cCI6MTY5MzU0MzE4OX0.xyz\",\n  \"user\": {\n    \"_id\": \"64f1234567890abcdef12345\",\n    \"name\": \"Test User\",\n    \"email\": \"test@example.com\",\n    \"balance\": 100,\n    \"referralCode\": \"TU123456\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. User Profile & Dashboard",
+      "item": [
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "profile"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"user\": {\n    \"_id\": \"64f1234567890abcdef12345\",\n    \"name\": \"Test User\",\n    \"email\": \"test@example.com\",\n    \"balance\": 100,\n    \"referralCode\": \"TU123456\",\n    \"totalEarnings\": 50,\n    \"totalInvestment\": 200,\n    \"isActive\": true,\n    \"canTrade\": true\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "dashboard"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"user\": {\n    \"name\": \"Test User\",\n    \"balance\": 100,\n    \"totalEarnings\": 50,\n    \"totalInvestment\": 200\n  },\n  \"nftStats\": {\n    \"totalNFTs\": 5,\n    \"holdNFTs\": 2,\n    \"sellNFTs\": 3,\n    \"totalValue\": 100\n  },\n  \"mlmStats\": {\n    \"directReferrals\": 3,\n    \"totalTeam\": 15,\n    \"mlmEarnings\": 25\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. NFT System",
+      "item": [
+        {
+          "name": "Initialize NFT System",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/initialize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "initialize"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"NFT System initialized successfully\",\n  \"system\": {\n    \"currentPhase\": \"pre-launch\",\n    \"currentBatch\": 1,\n    \"totalBatches\": 125\n  },\n  \"totalNFTs\": 500,\n  \"totalBatches\": 125,\n  \"batchSize\": 4\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get NFT Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "status"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"currentPhase\": \"pre-launch\",\n  \"preLaunch\": {\n    \"totalNFTs\": 500,\n    \"availableNFTs\": 496,\n    \"soldNFTs\": 4,\n    \"pricePerNFT\": 10\n  },\n  \"trading\": {\n    \"enabled\": false,\n    \"pricePerNFT\": 20\n  },\n  \"blockchain\": {\n    \"enabled\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Marketplace",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/marketplace",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "marketplace"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"nfts\": [\n    {\n      \"nftId\": \"NFT_BATCH_1_1\",\n      \"batchId\": 1,\n      \"batchPosition\": 1,\n      \"phase\": \"pre-launch\",\n      \"status\": \"available\",\n      \"buyPrice\": 10,\n      \"sellPrice\": 20\n    }\n  ],\n  \"currentBatch\": 1,\n  \"totalBatches\": 125,\n  \"batchProgress\": \"0/4\",\n  \"phase\": \"pre-launch\",\n  \"message\": \"Batch 1 NFTs available\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. NFT Purchase",
+      "item": [
+        {
+          "name": "Buy Pre-Launch NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/buy-prelaunch",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "buy-prelaunch"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"NFT purchased successfully\",\n  \"nft\": {\n    \"nftId\": \"NFT_BATCH_1_1\",\n    \"batchId\": 1,\n    \"batchPosition\": 1,\n    \"phase\": \"pre-launch\",\n    \"status\": \"sold\",\n    \"buyPrice\": 10,\n    \"sellPrice\": 20,\n    \"userId\": \"64f1234567890abcdef12345\",\n    \"buyDate\": \"2024-01-15T10:30:00.000Z\"\n  },\n  \"batchProgress\": \"1/4\",\n  \"nextBatchUnlocked\": false\n}"
+            },
+            {
+              "name": "Insufficient Balance",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"message\": \"Insufficient balance\"\n}"
+            },
+            {
+              "name": "User Limit Exceeded",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"message\": \"Maximum 2 NFTs per user in pre-launch phase\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buy Trading NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/buy-trading",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "buy-trading"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Trading NFTs purchased successfully\",\n  \"nftsReceived\": 2,\n  \"nfts\": [\n    {\n      \"nftId\": \"NFT_TRADING_1642234567890_HOLD\",\n      \"holdStatus\": \"hold\",\n      \"buyPrice\": 10,\n      \"sellPrice\": 20\n    },\n    {\n      \"nftId\": \"NFT_TRADING_1642234567890_SELL\",\n      \"holdStatus\": \"sell\",\n      \"buyPrice\": 10,\n      \"sellPrice\": 20\n    }\n  ],\n  \"newBalance\": 80,\n  \"previousHoldMovedToSell\": 1,\n  \"currentStatus\": {\n    \"holdNFTs\": 1,\n    \"sellNFTs\": 3,\n    \"totalNFTs\": 4\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. NFT Management",
+      "item": [
+        {
+          "name": "Get My NFTs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/my-nfts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "my-nfts"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"nfts\": [\n    {\n      \"nftId\": \"NFT_BATCH_1_1\",\n      \"batchId\": 1,\n      \"phase\": \"pre-launch\",\n      \"status\": \"sold\",\n      \"holdStatus\": \"hold\",\n      \"buyPrice\": 10,\n      \"sellPrice\": 20,\n      \"buyDate\": \"2024-01-15T10:30:00.000Z\"\n    }\n  ],\n  \"stats\": {\n    \"total\": 4,\n    \"holdNFTs\": 1,\n    \"sellNFTs\": 3,\n    \"totalProfit\": 15,\n    \"totalValue\": 40\n  },\n  \"categorized\": {\n    \"holdNFTs\": [],\n    \"sellNFTs\": [],\n    \"otherNFTs\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Sell NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/sell/NFT_BATCH_1_1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "sell", "NFT_BATCH_1_1"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"NFT sold successfully\",\n  \"soldPrice\": 20,\n  \"distribution\": {\n    \"userShare\": 8,\n    \"companyShare\": 8,\n    \"parentShare\": 4,\n    \"parentsInChain\": 2\n  },\n  \"profit\": 10,\n  \"newBalance\": 108,\n  \"remainingNFTs\": {\n    \"hold\": 1,\n    \"sell\": 2,\n    \"total\": 3\n  }\n}"
+            },
+            {
+              "name": "Cannot Sell Hold NFT",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"message\": \"Cannot sell NFT on hold. Only sell-status NFTs can be sold.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Wallet Operations",
+      "item": [
+        {
+          "name": "Add Balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/wallet/add-balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wallet", "add-balance"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"message\": \"Balance added successfully\",\n  \"newBalance\": 200,\n  \"addedAmount\": 100\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Wallet Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallet/balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wallet", "balance"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"balance\": 200,\n  \"totalEarnings\": 50,\n  \"totalInvestment\": 150\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. MLM System",
+      "item": [
+        {
+          "name": "Get MLM Tree",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/mlm-tree",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "mlm-tree"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"tree\": {\n    \"user\": {\n      \"name\": \"Test User\",\n      \"email\": \"test@example.com\",\n      \"referralCode\": \"TU123456\"\n    },\n    \"children\": [\n      {\n        \"name\": \"Child User 1\",\n        \"email\": \"child1@example.com\",\n        \"referralCode\": \"CU123456\",\n        \"level\": 1\n      }\n    ]\n  },\n  \"stats\": {\n    \"directReferrals\": 3,\n    \"totalTeam\": 15,\n    \"maxDepth\": 5\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get MLM Earnings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/mlm-earnings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "mlm-earnings"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"totalEarnings\": 125,\n  \"levelWiseEarnings\": {\n    \"level1\": 50,\n    \"level2\": 30,\n    \"level3\": 25,\n    \"level4\": 15,\n    \"level5\": 5\n  },\n  \"recentEarnings\": [\n    {\n      \"amount\": 2,\n      \"level\": 1,\n      \"fromUser\": \"Child User 1\",\n      \"date\": \"2024-01-15T10:30:00.000Z\",\n      \"type\": \"nft_parent_bonus\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Transactions",
+      "item": [
+        {
+          "name": "Get User Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "transactions"]
+            }
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"transactions\": [\n    {\n      \"_id\": \"64f1234567890abcdef12345\",\n      \"type\": \"nft_purchase\",\n      \"amount\": 10,\n      \"status\": \"completed\",\n      \"description\": \"NFT purchased: NFT_BATCH_1_1\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    },\n    {\n      \"_id\": \"64f1234567890abcdef12346\",\n      \"type\": \"nft_sale\",\n      \"amount\": 8,\n      \"status\": \"completed\",\n      \"description\": \"NFT sold - User share (40%): $8 from total $20\",\n      \"createdAt\": \"2024-01-15T11:30:00.000Z\"\n    }\n  ],\n  \"summary\": {\n    \"totalTransactions\": 15,\n    \"totalIncome\": 125,\n    \"totalExpense\": 100,\n    \"netProfit\": 25\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+# Individual Curl Commands - Copy & Paste Ready
+# ============================================
+
+# 1. ADMIN LOGIN
+curl -X POST http://localhost:5000/api/SuperAdmin/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"avdmin@test.com","password":"123456"}'
+
+# 2. ADMIN CREATE NFT BATCH (Replace ADMIN_TOKEN)
+curl -X POST http://localhost:5000/api/admin-settings/nft/create-batch \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ADMIN_TOKEN_HERE" \
+  -d '{"batchSize":4,"basePrice":15}'
+
+# 3. GET NFT STATS (Replace ADMIN_TOKEN)
+curl -X GET http://localhost:5000/api/admin-settings/nft/stats \
+  -H "Authorization: Bearer ADMIN_TOKEN_HERE"
+
+# 4. USER LOGIN
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"testuser@test.com","password":"123456"}'
+
+# 5. VIEW MARKETPLACE (Replace USER_TOKEN)
+curl -X GET http://localhost:5000/api/nft/marketplace \
+  -H "Authorization: Bearer USER_TOKEN_HERE"
+
+# 6. USER BALANCE (Replace USER_TOKEN)
+curl -X GET http://localhost:5000/api/wallet/balance \
+  -H "Authorization: Bearer USER_TOKEN_HERE"
+
+# 7. BUY NFT (Replace USER_TOKEN and NFT_ID)
+curl -X POST http://localhost:5000/api/nft/buy \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer USER_TOKEN_HERE" \
+  -d '{"nftId":"ADMIN_BATCH_1_1_1234567890"}'
+
+# 8. MY NFTs (Replace USER_TOKEN)
+curl -X GET http://localhost:5000/api/nft/my-nfts \
+  -H "Authorization: Bearer USER_TOKEN_HERE"
+
+# 9. SELL NFT (Replace USER_TOKEN and NFT_ID)
+curl -X POST http://localhost:5000/api/nft/sell/ADMIN_BATCH_1_1_1234567890 \
+  -H "Authorization: Bearer USER_TOKEN_HERE"
+
+# 10. UPDATED BALANCE (Replace USER_TOKEN)
+curl -X GET http://localhost:5000/api/wallet/balance \
+  -H "Authorization: Bearer USER_TOKEN_HERE"
+
+# 11. MARKETPLACE AFTER SALE (Replace USER_TOKEN)
+curl -X GET http://localhost:5000/api/nft/marketplace \
+  -H "Authorization: Bearer USER_TOKEN_HERE"
+
+# BONUS: Get User Transactions (Replace USER_TOKEN)
+curl -X GET http://localhost:5000/api/user/transactions \
+  -H "Authorization: Bearer USER_TOKEN_HERE"
+
+# BONUS: Get User Dashboard (Replace USER_TOKEN)
+curl -X GET http://localhost:5000/api/user/dashboard \
+  -H "Authorization: Bearer USER_TOKEN_HERE"

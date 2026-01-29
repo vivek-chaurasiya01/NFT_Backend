@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MLM NFT Backend APIs - Complete Documentation</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .api-section {
+            margin-bottom: 40px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #667eea;
+        }
+
+        .api-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .method-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .method-post { background: #28a745; color: white; }
+        .method-get { background: #007bff; color: white; }
+        .method-put { background: #ffc107; color: black; }
+        .method-delete { background: #dc3545; color: white; }
+
+        .endpoint {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #2d3748;
+        }
+
+        .response-tabs {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .response-tab {
+            padding: 8px 16px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .response-tab.active {
+            background: #28a745;
+            color: white;
+        }
+
+        .response-tab.error {
+            background: #dc3545;
+            color: white;
+        }
+
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .test-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .test-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .test-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-section {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+
+        .feature-item i {
+            color: #28a745;
+            margin-right: 10px;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .toc h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            padding: 5px 0;
+        }
+
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .toc a:hover {
+            color: #764ba2;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .nav-tabs {
+                justify-content: center;
+            }
+
+            .api-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .endpoint {
+                min-width: 100%;
+            }
+
+            .stats {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-success { background: #28a745; }
+        .status-error { background: #dc3545; }
+        .status-warning { background: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-rocket"></i> MLM NFT Backend APIs</h1>
+            <p>Complete API documentation for MLM NFT trading system with multi-level marketing, NFT marketplace, and wallet management</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>25+</h3>
+                <p>Total APIs</p>
+            </div>
+            <div class="stat-card">
+                <h3>7</h3>
+                <p>Categories</p>
+            </div>
+            <div class="stat-card">
+                <h3>100%</h3>
+                <p>Tested</p>
+            </div>
+            <div class="stat-card">
+                <h3>v1.0</h3>
+                <p>Version</p>
+            </div>
+        </div>
+
+        <input type="text" class="search-box" placeholder="🔍 Search APIs..." id="searchBox">
+
+        <div class="toc">
+            <h3><i class="fas fa-list"></i> Table of Contents</h3>
+            <ul>
+                <li><a href="#overview">📋 Overview</a></li>
+                <li><a href="#authentication">🔐 Authentication</a></li>
+                <li><a href="#superadmin">👑 SuperAdmin</a></li>
+                <li><a href="#wallet">💰 Wallet Operations</a></li>
+                <li><a href="#nft">🎨 NFT System</a></li>
+                <li><a href="#user">👤 User Management</a></li>
+                <li><a href="#admin">⚙️ Admin Settings</a></li>
+                <li><a href="#testing">🧪 API Testing</a></li>
+            </ul>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('overview')">📋 Overview</button>
+            <button class="nav-tab" onclick="showTab('authentication')">🔐 Authentication</button>
+            <button class="nav-tab" onclick="showTab('superadmin')">👑 SuperAdmin</button>
+            <button class="nav-tab" onclick="showTab('wallet')">💰 Wallet</button>
+            <button class="nav-tab" onclick="showTab('nft')">🎨 NFT System</button>
+            <button class="nav-tab" onclick="showTab('user')">👤 User Management</button>
+            <button class="nav-tab" onclick="showTab('admin')">⚙️ Admin Settings</button>
+            <button class="nav-tab" onclick="showTab('testing')">🧪 Testing</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="api-section">
+                <h2><i class="fas fa-info-circle"></i> System Overview</h2>
+                <p>Complete MLM NFT Backend system with advanced features:</p>
+                
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <strong>MLM System:</strong> 10-level deep referral chain with automatic bonus distribution
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-gem"></i>
+                        <strong>NFT Marketplace:</strong> 500 NFTs in 125 batches with hold/sell system
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-wallet"></i>
+                        <strong>Wallet Management:</strong> Activation, balance tracking, withdrawals
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <strong>Security:</strong> JWT authentication, password hashing, validation
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-line"></i>
+                        <strong>Analytics:</strong> Real-time statistics, transaction tracking
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-cogs"></i>
+                        <strong>Admin Panel:</strong> User management, system settings, NFT creation
+                    </div>
+                </div>
+
+                <h3>🔗 Base URL</h3>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyToClipboard('http://localhost:5000')">Copy</button>
+                    <code>http://localhost:5000</code>
+                </div>
+
+                <h3>🏗️ System Architecture</h3>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-database"></i>
+                        <strong>Database:</strong> MongoDB with Mongoose ODM
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-server"></i>
+                        <strong>Backend:</strong> Node.js with Express.js
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-key"></i>
+                        <strong>Authentication:</strong> JWT tokens with bcrypt hashing
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-network-wired"></i>
+                        <strong>API:</strong> RESTful APIs with JSON responses
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Authentication Tab -->
+        <div id="authentication" class="tab-content">
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint">/api/auth/register</span>
+                </div>
+                <h3>User Registration</h3>
+                <p>Register new user with MLM referral system and plan-based pricing.</p>
+
+                <h4>Request Body:</h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyToClipboard(this.nextElementSibling.textContent)">Copy</button>
+                    <pre><code>{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "mobile": "9876543210",
+  "password": "123456",
+  "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+  "planType": "basic",
+  "referralCode": "ABC123"
+}</code></pre>
+                </div>
+
+                <h4>cURL Example:</h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyToClipboard(this.nextElementSibling.textContent)">Copy</button>
+                    <pre><code>curl -X POST http://localhost:5000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John Doe",
+    "email": "john@example.com",
+    "mobile": "9876543210",
+    "password": "123456",
+    "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+    "planType": "basic"
+  }'</code></pre>
+                </div>
+
+                <div class="response-tabs">
+                    <button class="response-tab active" onclick="showResponse('register-success')">✅ Success (201)</button>
+                    <button class="response-tab error" onclick="showResponse('register-error')">❌ Error (400)</button>
+                </div>
+
+                <div id="register-success" class="code-block">
+                    <pre><code>{
+  "message": "User registered successfully",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "user_id",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+    "referralCode": "ABC123",
+    "currentPlan": "basic",
+    "purchaseLimit": 500,
+    "registrationAmount": 10,
+    "isActive": false,
+    "balance": 0
+  }
+}</code></pre>
+                </div>
+
+                <div id="register-error" class="code-block" style="display: none;">
+                    <pre><code>{
+  "message": "User already exists"
+}</code></pre>
+                </div>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test This API</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Name:</label>
+                            <input type="text" id="reg-name" value="Test User">
+                        </div>
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="reg-email" value="test@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile:</label>
+                            <input type="text" id="reg-mobile" value="9876543210">
+                        </div>
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input type="password" id="reg-password" value="123456">
+                        </div>
+                        <div class="form-group">
+                            <label>Wallet Address:</label>
+                            <input type="text" id="reg-wallet" value="0x742d35Cc6634C0532925a3b8D4C9db96590c6C87">
+                        </div>
+                        <div class="form-group">
+                            <label>Plan Type:</label>
+                            <select id="reg-plan">
+                                <option value="basic">Basic ($10)</option>
+                                <option value="premium">Premium ($20)</option>
+                            </select>
+                        </div>
+                        <button class="test-btn" onclick="testRegister()">
+                            <i class="fas fa-play"></i> Test Register API
+                        </button>
+                    </div>
+                    <div id="register-result" class="result-section"></div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint">/api/auth/login</span>
+                </div>
+                <h3>User Login</h3>
+                <p>Authenticate user and get JWT token for API access.</p>
+
+                <h4>Request Body:</h4>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyToClipboard(this.nextElementSibling.textContent)">Copy</button>
+                    <pre><code>{
+  "email": "john@example.com",
+  "password": "123456"
+}</code></pre>
+                </div>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Login API</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Email:</label>
+                            <input type="email" id="login-email" value="test@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input type="password" id="login-password" value="123456">
+                        </div>
+                        <button class="test-btn" onclick="testLogin()">
+                            <i class="fas fa-sign-in-alt"></i> Test Login API
+                        </button>
+                    </div>
+                    <div id="login-result" class="result-section"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SuperAdmin Tab -->
+        <div id="superadmin" class="tab-content">
+            <div class="api-section">
+                <h2><i class="fas fa-crown"></i> SuperAdmin APIs</h2>
+                <p>Administrative functions for system management and company operations.</p>
+
+                <div class="api-header">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint">/api/SuperAdmin/register</span>
+                </div>
+                <h3>Admin Registration</h3>
+
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyToClipboard(this.nextElementSibling.textContent)">Copy</button>
+                    <pre><code>curl -X POST http://localhost:5000/api/SuperAdmin/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Super Admin",
+    "email": "admin@example.com",
+    "mobile": "1234567890",
+    "cryptoWalletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+    "password": "admin123"
+  }'</code></pre>
+                </div>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Admin Registration</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Admin Name:</label>
+                            <input type="text" id="admin-name" value="Test Admin">
+                        </div>
+                        <div class="form-group">
+                            <label>Admin Email:</label>
+                            <input type="email" id="admin-email" value="admin@test.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile:</label>
+                            <input type="text" id="admin-mobile" value="1234567890">
+                        </div>
+                        <div class="form-group">
+                            <label>Crypto Wallet:</label>
+                            <input type="text" id="admin-wallet" value="0x1234567890abcdef1234567890abcdef12345678">
+                        </div>
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input type="password" id="admin-password" value="admin123">
+                        </div>
+                        <button class="test-btn" onclick="testAdminRegister()">
+                            <i class="fas fa-user-shield"></i> Test Admin Register
+                        </button>
+                    </div>
+                    <div id="admin-register-result" class="result-section"></div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint">/api/SuperAdmin/company-balance</span>
+                </div>
+                <h3>Company Balance</h3>
+                <p>Get real-time company wallet balance and statistics.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Company Balance</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Admin Token:</label>
+                            <input type="text" id="admin-token" placeholder="Enter admin token after login">
+                        </div>
+                        <button class="test-btn" onclick="testCompanyBalance()">
+                            <i class="fas fa-dollar-sign"></i> Get Company Balance
+                        </button>
+                    </div>
+                    <div id="balance-result" class="result-section"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wallet Tab -->
+        <div id="wallet" class="tab-content">
+            <div class="api-section">
+                <h2><i class="fas fa-wallet"></i> Wallet Operations</h2>
+                
+                <div class="api-header">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint">/api/wallet/activate</span>
+                </div>
+                <h3>Activate Wallet</h3>
+                <p>Activate user wallet with transaction hash verification.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Wallet Activation</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>User Token:</label>
+                            <input type="text" id="user-token" placeholder="Enter user token">
+                        </div>
+                        <div class="form-group">
+                            <label>Transaction Hash:</label>
+                            <input type="text" id="tx-hash" value="0xabcdef1234567890">
+                        </div>
+                        <div class="form-group">
+                            <label>Wallet Address:</label>
+                            <input type="text" id="wallet-address" value="0x742d35Cc6634C0532925a3b8D4C9db96590c6C87">
+                        </div>
+                        <button class="test-btn" onclick="testWalletActivate()">
+                            <i class="fas fa-check-circle"></i> Activate Wallet
+                        </button>
+                    </div>
+                    <div id="activate-result" class="result-section"></div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint">/api/wallet/balance</span>
+                </div>
+                <h3>Get Balance</h3>
+                <p>Retrieve user wallet balance and earnings information.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Get Balance</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>User Token:</label>
+                            <input type="text" id="balance-token" placeholder="Enter user token">
+                        </div>
+                        <button class="test-btn" onclick="testGetBalance()">
+                            <i class="fas fa-money-bill-wave"></i> Get Balance
+                        </button>
+                    </div>
+                    <div id="get-balance-result" class="result-section"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NFT Tab -->
+        <div id="nft" class="tab-content">
+            <div class="api-section">
+                <h2><i class="fas fa-gem"></i> NFT System</h2>
+                
+                <div class="api-header">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint">/api/nft/initialize</span>
+                </div>
+                <h3>Initialize NFT System</h3>
+                <p>Create 500 NFTs in 125 batches for the marketplace.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test NFT Initialization</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Admin Token:</label>
+                            <input type="text" id="nft-admin-token" placeholder="Enter admin token">
+                        </div>
+                        <button class="test-btn" onclick="testNFTInitialize()">
+                            <i class="fas fa-rocket"></i> Initialize NFT System
+                        </button>
+                    </div>
+                    <div id="nft-init-result" class="result-section"></div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint">/api/nft/marketplace</span>
+                </div>
+                <h3>Get Marketplace</h3>
+                <p>View available NFTs from current active batch.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Marketplace</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>User Token:</label>
+                            <input type="text" id="marketplace-token" placeholder="Enter user token">
+                        </div>
+                        <button class="test-btn" onclick="testMarketplace()">
+                            <i class="fas fa-store"></i> Get Marketplace
+                        </button>
+                    </div>
+                    <div id="marketplace-result" class="result-section"></div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-post">POST</span>
+                    <span class="endpoint">/api/nft/buy-prelaunch</span>
+                </div>
+                <h3>Buy Pre-Launch NFT</h3>
+                <p>Purchase NFT in pre-launch phase (max 2 per user at $10 each).</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test NFT Purchase</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>User Token:</label>
+                            <input type="text" id="buy-token" placeholder="Enter user token">
+                        </div>
+                        <button class="test-btn" onclick="testBuyNFT()">
+                            <i class="fas fa-shopping-cart"></i> Buy NFT
+                        </button>
+                    </div>
+                    <div id="buy-result" class="result-section"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Tab -->
+        <div id="user" class="tab-content">
+            <div class="api-section">
+                <h2><i class="fas fa-users"></i> User Management</h2>
+                
+                <div class="api-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint">/api/user/profile</span>
+                </div>
+                <h3>Get User Profile</h3>
+                <p>Retrieve complete user profile information.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test User Profile</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>User Token:</label>
+                            <input type="text" id="profile-token" placeholder="Enter user token">
+                        </div>
+                        <button class="test-btn" onclick="testUserProfile()">
+                            <i class="fas fa-user"></i> Get Profile
+                        </button>
+                    </div>
+                    <div id="profile-result" class="result-section"></div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint">/api/user/dashboard</span>
+                </div>
+                <h3>User Dashboard</h3>
+                <p>Get dashboard with statistics and recent transactions.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Dashboard</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>User Token:</label>
+                            <input type="text" id="dashboard-token" placeholder="Enter user token">
+                        </div>
+                        <button class="test-btn" onclick="testDashboard()">
+                            <i class="fas fa-tachometer-alt"></i> Get Dashboard
+                        </button>
+                    </div>
+                    <div id="dashboard-result" class="result-section"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Settings Tab -->
+        <div id="admin" class="tab-content">
+            <div class="api-section">
+                <h2><i class="fas fa-cogs"></i> Admin Settings</h2>
+                
+                <div class="api-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint">/api/admin-settings/users</span>
+                </div>
+                <h3>Get All Users</h3>
+                <p>Retrieve all users with pagination and search.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test Get All Users</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Admin Token:</label>
+                            <input type="text" id="users-admin-token" placeholder="Enter admin token">
+                        </div>
+                        <div class="form-group">
+                            <label>Page:</label>
+                            <input type="number" id="users-page" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Limit:</label>
+                            <input type="number" id="users-limit" value="10" min="1" max="100">
+                        </div>
+                        <button class="test-btn" onclick="testGetAllUsers()">
+                            <i class="fas fa-users"></i> Get All Users
+                        </button>
+                    </div>
+                    <div id="users-result" class="result-section"></div>
+                </div>
+            </div>
+
+            <div class="api-section">
+                <div class="api-header">
+                    <span class="method-badge method-get">GET</span>
+                    <span class="endpoint">/api/admin-settings/nft/stats</span>
+                </div>
+                <h3>NFT Statistics</h3>
+                <p>Get comprehensive NFT statistics and batch distribution.</p>
+
+                <div class="test-section">
+                    <h4><i class="fas fa-flask"></i> Test NFT Stats</h4>
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Admin Token:</label>
+                            <input type="text" id="stats-admin-token" placeholder="Enter admin token">
+                        </div>
+                        <button class="test-btn" onclick="testNFTStats()">
+                            <i class="fas fa-chart-bar"></i> Get NFT Stats
+                        </button>
+                    </div>
+                    <div id="stats-result" class="result-section"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testing Tab -->
+        <div id="testing" class="tab-content">
+            <div class="api-section">
+                <h2><i class="fas fa-flask"></i> API Testing Center</h2>
+                <p>Complete testing workflow for all APIs with automated token management.</p>
+
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Server Health:</strong> <span id="server-status" class="status-indicator status-warning"></span>
+                        <button class="test-btn" onclick="testServerHealth()" style="margin-left: 10px; padding: 5px 10px; font-size: 0.8rem;">Test</button>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-user-shield"></i>
+                        <strong>Admin System:</strong> <span id="admin-status" class="status-indicator status-warning"></span>
+                        <button class="test-btn" onclick="testAdminFlow()" style="margin-left: 10px; padding: 5px 10px; font-size: 0.8rem;">Test</button>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-gem"></i>
+                        <strong>NFT System:</strong> <span id="nft-status" class="status-indicator status-warning"></span>
+                        <button class="test-btn" onclick="testNFTFlow()" style="margin-left: 10px; padding: 5px 10px; font-size: 0.8rem;">Test</button>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <strong>User System:</strong> <span id="user-status" class="status-indicator status-warning"></span>
+                        <button class="test-btn" onclick="testUserFlow()" style="margin-left: 10px; padding: 5px 10px; font-size: 0.8rem;">Test</button>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <h3><i class="fas fa-play-circle"></i> Complete System Test</h3>
+                    <p>Run comprehensive test of all APIs in proper sequence.</p>
+                    <button class="test-btn" onclick="runCompleteTest()" id="complete-test-btn">
+                        <i class="fas fa-rocket"></i> Run Complete Test Suite
+                    </button>
+                    <div id="complete-test-result" class="result-section"></div>
+                </div>
+
+                <div class="test-section">
+                    <h3><i class="fas fa-download"></i> Export Test Results</h3>
+                    <p>Download test results and API responses for documentation.</p>
+                    <button class="test-btn" onclick="exportResults()">
+                        <i class="fas fa-file-download"></i> Export Results as JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    
+    <script>
+        const baseUrl = 'http://localhost:5000';
+        let testResults = {};
+        let userToken = '';
+        let adminToken = '';
+
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Response Management
+        function showResponse(responseId) {
+            const parent = event.target.closest('.api-section');
+            parent.querySelectorAll('.code-block').forEach(block => {
+                if (block.id && block.id.includes('register-')) {
+                    block.style.display = 'none';
+                }
+            });
+            parent.querySelectorAll('.response-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(responseId).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = '#28a745';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '#4a5568';
+                }, 2000);
+            });
+        }
+
+        // Search Functionality
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const sections = document.querySelectorAll('.api-section');
+            
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        });
+
+        // API Testing Functions
+        async function makeRequest(url, method = 'GET', body = null, token = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+
+            if (token) {
+                options.headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+                return { status: response.status, data, success: response.ok };
+            } catch (error) {
+                return { status: 0, data: { message: error.message }, success: false };
+            }
+        }
+
+        function showResult(elementId, result) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `result-section ${result.success ? 'result-success' : 'result-error'}`;
+            element.innerHTML = `
+                <h5>Status: ${result.status}</h5>
+                <pre>${JSON.stringify(result.data, null, 2)}</pre>
+            `;
+        }
+
+        // Test Functions
+        async function testRegister() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const body = {
+                name: document.getElementById('reg-name').value,
+                email: document.getElementById('reg-email').value,
+                mobile: document.getElementById('reg-mobile').value,
+                password: document.getElementById('reg-password').value,
+                walletAddress: document.getElementById('reg-wallet').value,
+                planType: document.getElementById('reg-plan').value
+            };
+
+            const result = await makeRequest(`${baseUrl}/api/auth/register`, 'POST', body);
+            
+            if (result.success && result.data.token) {
+                userToken = result.data.token;
+            }
+
+            showResult('register-result', result);
+            testResults.register = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-play"></i> Test Register API';
+        }
+
+        async function testLogin() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const body = {
+                email: document.getElementById('login-email').value,
+                password: document.getElementById('login-password').value
+            };
+
+            const result = await makeRequest(`${baseUrl}/api/auth/login`, 'POST', body);
+            
+            if (result.success && result.data.token) {
+                userToken = result.data.token;
+            }
+
+            showResult('login-result', result);
+            testResults.login = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Test Login API';
+        }
+
+        async function testAdminRegister() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const body = {
+                name: document.getElementById('admin-name').value,
+                email: document.getElementById('admin-email').value,
+                mobile: document.getElementById('admin-mobile').value,
+                cryptoWalletAddress: document.getElementById('admin-wallet').value,
+                password: document.getElementById('admin-password').value
+            };
+
+            const result = await makeRequest(`${baseUrl}/api/SuperAdmin/register`, 'POST', body);
+            showResult('admin-register-result', result);
+            testResults.adminRegister = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user-shield"></i> Test Admin Register';
+        }
+
+        async function testCompanyBalance() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('admin-token').value || adminToken;
+            const result = await makeRequest(`${baseUrl}/api/SuperAdmin/company-balance`, 'GET', null, token);
+            showResult('balance-result', result);
+            testResults.companyBalance = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-dollar-sign"></i> Get Company Balance';
+        }
+
+        async function testWalletActivate() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('user-token').value || userToken;
+            const body = {
+                txHash: document.getElementById('tx-hash').value,
+                walletAddress: document.getElementById('wallet-address').value
+            };
+
+            const result = await makeRequest(`${baseUrl}/api/wallet/activate`, 'POST', body, token);
+            showResult('activate-result', result);
+            testResults.walletActivate = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> Activate Wallet';
+        }
+
+        async function testGetBalance() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('balance-token').value || userToken;
+            const result = await makeRequest(`${baseUrl}/api/wallet/balance`, 'GET', null, token);
+            showResult('get-balance-result', result);
+            testResults.getBalance = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Get Balance';
+        }
+
+        async function testNFTInitialize() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('nft-admin-token').value || adminToken;
+            const result = await makeRequest(`${baseUrl}/api/nft/initialize`, 'POST', null, token);
+            showResult('nft-init-result', result);
+            testResults.nftInitialize = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-rocket"></i> Initialize NFT System';
+        }
+
+        async function testMarketplace() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('marketplace-token').value || userToken;
+            const result = await makeRequest(`${baseUrl}/api/nft/marketplace`, 'GET', null, token);
+            showResult('marketplace-result', result);
+            testResults.marketplace = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-store"></i> Get Marketplace';
+        }
+
+        async function testBuyNFT() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('buy-token').value || userToken;
+            const result = await makeRequest(`${baseUrl}/api/nft/buy-prelaunch`, 'POST', null, token);
+            showResult('buy-result', result);
+            testResults.buyNFT = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-shopping-cart"></i> Buy NFT';
+        }
+
+        async function testUserProfile() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('profile-token').value || userToken;
+            const result = await makeRequest(`${baseUrl}/api/user/profile`, 'GET', null, token);
+            showResult('profile-result', result);
+            testResults.userProfile = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user"></i> Get Profile';
+        }
+
+        async function testDashboard() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('dashboard-token').value || userToken;
+            const result = await makeRequest(`${baseUrl}/api/user/dashboard`, 'GET', null, token);
+            showResult('dashboard-result', result);
+            testResults.dashboard = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-tachometer-alt"></i> Get Dashboard';
+        }
+
+        async function testGetAllUsers() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('users-admin-token').value || adminToken;
+            const page = document.getElementById('users-page').value;
+            const limit = document.getElementById('users-limit').value;
+            
+            const result = await makeRequest(`${baseUrl}/api/admin-settings/users?page=${page}&limit=${limit}`, 'GET', null, token);
+            showResult('users-result', result);
+            testResults.getAllUsers = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-users"></i> Get All Users';
+        }
+
+        async function testNFTStats() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Testing...';
+
+            const token = document.getElementById('stats-admin-token').value || adminToken;
+            const result = await makeRequest(`${baseUrl}/api/admin-settings/nft/stats`, 'GET', null, token);
+            showResult('stats-result', result);
+            testResults.nftStats = result;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-chart-bar"></i> Get NFT Stats';
+        }
+
+        // System Testing Functions
+        async function testServerHealth() {
+            const result = await makeRequest(`${baseUrl}/test`);
+            const indicator = document.getElementById('server-status');
+            indicator.className = `status-indicator ${result.success ? 'status-success' : 'status-error'}`;
+            return result.success;
+        }
+
+        async function testAdminFlow() {
+            // Test admin registration and login
+            const registerResult = await makeRequest(`${baseUrl}/api/SuperAdmin/register`, 'POST', {
+                name: 'Test Admin',
+                email: 'testadmin@example.com',
+                mobile: '1234567890',
+                cryptoWalletAddress: '0x1234567890abcdef1234567890abcdef12345678',
+                password: 'admin123'
+            });
+
+            if (registerResult.success) {
+                const loginResult = await makeRequest(`${baseUrl}/api/SuperAdmin/login`, 'POST', {
+                    email: 'testadmin@example.com',
+                    password: 'admin123'
+                });
+
+                if (loginResult.success && loginResult.data.token) {
+                    adminToken = loginResult.data.token;
+                    const indicator = document.getElementById('admin-status');
+                    indicator.className = 'status-indicator status-success';
+                    return true;
+                }
+            }
+
+            const indicator = document.getElementById('admin-status');
+            indicator.className = 'status-indicator status-error';
+            return false;
+        }
+
+        async function testNFTFlow() {
+            if (!adminToken) {
+                await testAdminFlow();
+            }
+
+            const result = await makeRequest(`${baseUrl}/api/nft/initialize`, 'POST', null, adminToken);
+            const indicator = document.getElementById('nft-status');
+            indicator.className = `status-indicator ${result.success ? 'status-success' : 'status-error'}`;
+            return result.success;
+        }
+
+        async function testUserFlow() {
+            const registerResult = await makeRequest(`${baseUrl}/api/auth/register`, 'POST', {
+                name: 'Test User Flow',
+                email: 'testflow@example.com',
+                mobile: '9876543210',
+                password: '123456',
+                walletAddress: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C87',
+                planType: 'basic'
+            });
+
+            if (registerResult.success && registerResult.data.token) {
+                userToken = registerResult.data.token;
+                
+                // Test wallet activation
+                const activateResult = await makeRequest(`${baseUrl}/api/wallet/activate`, 'POST', {
+                    txHash: '0xabcdef1234567890',
+                    walletAddress: '0x742d35Cc6634C0532925a3b8D4C9db96590c6C87'
+                }, userToken);
+
+                const indicator = document.getElementById('user-status');
+                indicator.className = `status-indicator ${activateResult.success ? 'status-success' : 'status-error'}`;
+                return activateResult.success;
+            }
+
+            const indicator = document.getElementById('user-status');
+            indicator.className = 'status-indicator status-error';
+            return false;
+        }
+
+        async function runCompleteTest() {
+            const btn = document.getElementById('complete-test-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading"></div> Running Complete Test...';
+
+            const results = [];
+            
+            // Test server health
+            results.push({ test: 'Server Health', success: await testServerHealth() });
+            
+            // Test admin flow
+            results.push({ test: 'Admin System', success: await testAdminFlow() });
+            
+            // Test NFT system
+            results.push({ test: 'NFT System', success: await testNFTFlow() });
+            
+            // Test user flow
+            results.push({ test: 'User System', success: await testUserFlow() });
+
+            const resultElement = document.getElementById('complete-test-result');
+            resultElement.style.display = 'block';
+            resultElement.className = 'result-section result-success';
+            
+            let html = '<h4>Complete Test Results:</h4><ul>';
+            results.forEach(result => {
+                html += `<li><span class="status-indicator ${result.success ? 'status-success' : 'status-error'}"></span> ${result.test}: ${result.success ? 'PASSED' : 'FAILED'}</li>`;
+            });
+            html += '</ul>';
+            
+            const passedTests = results.filter(r => r.success).length;
+            html += `<p><strong>Summary: ${passedTests}/${results.length} tests passed</strong></p>`;
+            
+            resultElement.innerHTML = html;
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-rocket"></i> Run Complete Test Suite';
+        }
+
+        function exportResults() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                baseUrl: baseUrl,
+                testResults: testResults,
+                tokens: {
+                    userToken: userToken ? 'SET' : 'NOT_SET',
+                    adminToken: adminToken ? 'SET' : 'NOT_SET'
+                }
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mlm-nft-api-test-results-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            testServerHealth();
+        });
+    </script>
+</body>
+</html>

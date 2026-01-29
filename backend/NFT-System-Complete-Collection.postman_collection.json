@@ -1,0 +1,602 @@
+{
+  "info": {
+    "name": "NFT System Complete Collection",
+    "description": "Admin NFT Create se User Buy tak complete flow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc3ZGY2OGM5ZGFkZjBiZTYxZmNhZDIiLCJpYXQiOjE3Njk0NjQwMTB9.qaCNY1NXq3DZjybV8DbaMvKwEr7iSwU1jJD6oE0sn1M",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "your_user_jwt_token_here",
+      "type": "string"
+    },
+    {
+      "key": "nft_id",
+      "value": "NFT_BATCH_1_1",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "64a1b2c3d4e5f6789012345",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🔧 ADMIN - NFT System Management",
+      "item": [
+        {
+          "name": "1. Initialize NFT System (Create 500 NFTs)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/initialize",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "initialize"]
+            },
+            "description": "Admin creates 500 NFTs in 125 batches. Only Batch 1 becomes active."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/nft/initialize",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "nft", "initialize"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"message\": \"NFT System initialized successfully\",\n  \"system\": {\n    \"currentPhase\": \"pre-launch\",\n    \"currentBatch\": 1,\n    \"totalBatches\": 125\n  },\n  \"totalNFTs\": 500,\n  \"totalBatches\": 125,\n  \"batchSize\": 4\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Get NFT System Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "status"]
+            },
+            "description": "Check NFT system status and progress"
+          }
+        },
+        {
+          "name": "3. Get All NFTs (Admin View)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/nfts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "nfts"]
+            },
+            "description": "Admin views all 500 NFTs in system"
+          }
+        },
+        {
+          "name": "4. Launch Blockchain Phase",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/launch-blockchain",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "launch-blockchain"]
+            },
+            "description": "Admin launches blockchain phase"
+          }
+        }
+      ]
+    },
+    {
+      "name": "👥 ADMIN - User Management",
+      "item": [
+        {
+          "name": "Get User NFTs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/user/{{user_id}}/nfts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "user", "{{user_id}}", "nfts"]
+            },
+            "description": "Admin views any user's NFTs"
+          }
+        },
+        {
+          "name": "Freeze User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isFrozen\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/{{user_id}}/freeze",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users", "{{user_id}}", "freeze"]
+            }
+          }
+        },
+        {
+          "name": "Control User Trading",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"canTrade\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/{{user_id}}/trading",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users", "{{user_id}}", "trading"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "💰 ADMIN - Financial Management",
+      "item": [
+        {
+          "name": "Get Company Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/company-balance",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "company-balance"]
+            },
+            "description": "Get company wallet balance and breakdown"
+          }
+        },
+        {
+          "name": "Get Company Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/company-transactions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "company-transactions"]
+            },
+            "description": "Get all company earning transactions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛒 USER - Marketplace & Buying",
+      "item": [
+        {
+          "name": "1. View Marketplace (Available NFTs)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/marketplace",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "marketplace"]
+            },
+            "description": "User views available NFTs from current active batch"
+          },
+          "response": [
+            {
+              "name": "Marketplace Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/nft/marketplace",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "nft", "marketplace"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"nfts\": [\n    {\n      \"_id\": \"nft_id_1\",\n      \"nftId\": \"NFT_BATCH_1_1\",\n      \"batchId\": 1,\n      \"batchPosition\": 1,\n      \"buyPrice\": 10,\n      \"sellPrice\": 20,\n      \"status\": \"available\",\n      \"phase\": \"pre-launch\"\n    }\n  ],\n  \"currentBatch\": 1,\n  \"totalBatches\": 125,\n  \"batchProgress\": \"0/4\",\n  \"phase\": \"pre-launch\",\n  \"message\": \"Batch 1 NFTs available\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Buy Pre-Launch NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/buy-prelaunch",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "buy-prelaunch"]
+            },
+            "description": "User buys NFT from pre-launch phase (max 2 per user, $10 each)"
+          },
+          "response": [
+            {
+              "name": "Buy Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/nft/buy-prelaunch",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "nft", "buy-prelaunch"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"message\": \"NFT purchased successfully\",\n  \"nft\": {\n    \"_id\": \"nft_id\",\n    \"nftId\": \"NFT_BATCH_1_1\",\n    \"userId\": \"user_id\",\n    \"status\": \"sold\",\n    \"buyPrice\": 10,\n    \"buyDate\": \"2024-01-15T10:30:00.000Z\"\n  },\n  \"batchProgress\": \"1/4\",\n  \"nextBatchUnlocked\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. Buy Trading NFTs (Buy 1 Get 1 Free)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/buy-trading",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "buy-trading"]
+            },
+            "description": "User buys trading NFTs - $20 for 2 NFTs (1 Hold + 1 Sell)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "💼 USER - My NFTs & Selling",
+      "item": [
+        {
+          "name": "Get My NFTs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/my-nfts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "my-nfts"]
+            },
+            "description": "User views their owned NFTs with stats"
+          },
+          "response": [
+            {
+              "name": "My NFTs Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/nft/my-nfts",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "nft", "my-nfts"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"nfts\": [\n    {\n      \"_id\": \"nft_id\",\n      \"nftId\": \"NFT_BATCH_1_1\",\n      \"status\": \"sold\",\n      \"holdStatus\": \"hold\",\n      \"buyPrice\": 10,\n      \"buyDate\": \"2024-01-15T10:30:00.000Z\"\n    }\n  ],\n  \"stats\": {\n    \"total\": 2,\n    \"holdNFTs\": 1,\n    \"sellNFTs\": 1,\n    \"totalProfit\": 8,\n    \"totalValue\": 20\n  },\n  \"categorized\": {\n    \"holdNFTs\": [],\n    \"sellNFTs\": [],\n    \"otherNFTs\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Sell NFT",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nft/sell/{{nft_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "sell", "{{nft_id}}"]
+            },
+            "description": "User sells NFT for $20 (40% to user, 40% to company, 20% to parents)"
+          }
+        },
+        {
+          "name": "Stake NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nftId\": \"{{nft_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/nft/stake",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "stake"]
+            },
+            "description": "User stakes NFT"
+          }
+        },
+        {
+          "name": "Burn NFT (Blockchain Phase)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nftId\": \"{{nft_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/nft/burn",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nft", "burn"]
+            },
+            "description": "User burns NFT to get blockchain tokens"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@growtradenfts.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Admin login to get JWT token"
+          },
+          "response": [
+            {
+              "name": "Admin Login Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@growtradenfts.com\",\n  \"password\": \"admin123\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/auth/login",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Login successful\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"id\": \"admin_id\",\n    \"name\": \"System Admin\",\n    \"email\": \"admin@growtradenfts.com\",\n    \"isActive\": true,\n    \"balance\": 10000\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "User Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"user_password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "User login to get JWT token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Demo Payment",
+      "item": [
+        {
+          "name": "Add Balance (Demo Payment)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/demo-add-balance",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "demo-add-balance"]
+            },
+            "description": "Add balance to user account (for testing)"
+          }
+        }
+      ]
+    }
+  ]
+}

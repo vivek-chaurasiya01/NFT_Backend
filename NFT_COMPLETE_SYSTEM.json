@@ -1,0 +1,424 @@
+{
+  "nftCompleteSystem": {
+    "systemOverview": {
+      "name": "NFT 3-Phase System",
+      "totalNFTs": 500,
+      "batchSystem": {
+        "totalBatches": 125,
+        "nftsPerBatch": 4,
+        "unlockMechanism": "Sequential",
+        "namingConvention": "NFT_BATCH_{batchNumber}_{position}"
+      },
+      "phases": {
+        "phase1": {
+          "name": "Pre-Launch",
+          "price": 10,
+          "originalPrice": 20,
+          "discount": "50%",
+          "maxPerUser": 2,
+          "totalNFTs": 500
+        },
+        "phase2": {
+          "name": "Trading",
+          "price": 20,
+          "totalNFTs": 500000,
+          "specialOffer": "Buy 1 Get 1 Free",
+          "profitPotential": "40%",
+          "requirement": "1 staked NFT"
+        },
+        "phase3": {
+          "name": "Blockchain",
+          "burnRatio": "1 NFT → 40 Tokens",
+          "tokenPrice": 0.25,
+          "totalSupply": 40000000
+        }
+      }
+    },
+    "apis": {
+      "systemManagement": {
+        "initialize": {
+          "method": "POST",
+          "endpoint": "/api/nft/initialize",
+          "auth": "required",
+          "description": "Creates 500 NFTs in 125 batches",
+          "response": {
+            "message": "string",
+            "system": {
+              "currentPhase": "pre-launch",
+              "currentBatch": 1,
+              "totalBatches": 125,
+              "batchSize": 4,
+              "preLaunchSettings": "object",
+              "tradingSettings": "object",
+              "blockchainSettings": "object"
+            },
+            "totalNFTs": 500,
+            "totalBatches": 125,
+            "batchSize": 4
+          }
+        },
+        "getStatus": {
+          "method": "GET",
+          "endpoint": "/api/nft/status",
+          "auth": "required",
+          "description": "Get current system status and phase information",
+          "response": {
+            "currentPhase": "string",
+            "currentBatch": "number",
+            "totalBatches": 125,
+            "adminNFTsSoldOut": "boolean",
+            "preLaunch": "object",
+            "trading": "object",
+            "blockchain": "object"
+          }
+        }
+      },
+      "marketplace": {
+        "getMarketplace": {
+          "method": "GET",
+          "endpoint": "/api/nft/marketplace",
+          "auth": "required",
+          "description": "Shows current batch NFTs only (4 at a time)",
+          "response": {
+            "nfts": [
+              {
+                "nftId": "NFT_BATCH_1_1",
+                "batchId": 1,
+                "batchPosition": 1,
+                "buyPrice": 10,
+                "sellPrice": 20,
+                "status": "available",
+                "phase": "pre-launch"
+              }
+            ],
+            "currentBatch": "number",
+            "totalBatches": 125,
+            "batchProgress": "string",
+            "phase": "string",
+            "message": "string"
+          }
+        }
+      },
+      "purchasing": {
+        "buyPreLaunch": {
+          "method": "POST",
+          "endpoint": "/api/nft/buy-prelaunch",
+          "auth": "required",
+          "description": "Buy NFT from current batch with user limits",
+          "restrictions": {
+            "maxPerUser": 2,
+            "currentBatchOnly": true,
+            "balanceCheck": true,
+            "phaseCheck": "pre-launch"
+          },
+          "response": {
+            "message": "string",
+            "nft": "object",
+            "batchProgress": "string",
+            "nextBatchUnlocked": "boolean"
+          }
+        },
+        "buyTrading": {
+          "method": "POST",
+          "endpoint": "/api/nft/buy-trading",
+          "auth": "required",
+          "description": "Buy trading NFTs with Buy 1 Get 1 Free offer",
+          "requirements": {
+            "minStakedNFTs": 1,
+            "phase": "trading",
+            "balance": 20
+          },
+          "response": {
+            "message": "string",
+            "mainNFT": "object",
+            "bonusNFT": "object",
+            "newBalance": "number"
+          }
+        }
+      },
+      "nftOperations": {
+        "stakeNFT": {
+          "method": "POST",
+          "endpoint": "/api/nft/stake",
+          "auth": "required",
+          "description": "Stake NFT for trading phase access",
+          "body": {
+            "nftId": "string"
+          },
+          "response": {
+            "message": "string",
+            "nft": {
+              "nftId": "string",
+              "isStaked": true,
+              "status": "sold"
+            }
+          }
+        },
+        "burnNFT": {
+          "method": "POST",
+          "endpoint": "/api/nft/burn",
+          "auth": "required",
+          "description": "Burn NFT to get blockchain tokens",
+          "body": {
+            "nftId": "string"
+          },
+          "conversion": "1 NFT → 40 Blockchain Tokens",
+          "response": {
+            "message": "string",
+            "nft": "object",
+            "blockchainTokens": 40,
+            "blockchainValue": "number"
+          }
+        },
+        "sellNFT": {
+          "method": "POST",
+          "endpoint": "/api/nft/sell/:nftId",
+          "auth": "required",
+          "description": "Sell NFT with profit distribution",
+          "restriction": "Locked until all 500 admin NFTs sold",
+          "distribution": {
+            "user": "40%",
+            "company": "40%",
+            "parent": "20%"
+          },
+          "responses": {
+            "locked": {
+              "message": "User NFT selling is locked until all 500 admin NFTs are sold",
+              "adminNFTsRemaining": "number"
+            },
+            "success": {
+              "message": "NFT sold successfully",
+              "soldPrice": "number",
+              "userShare": "number",
+              "companyShare": "number",
+              "parentShare": "number",
+              "profit": "number",
+              "newBalance": "number"
+            }
+          }
+        },
+        "getMyNFTs": {
+          "method": "GET",
+          "endpoint": "/api/nft/my-nfts",
+          "auth": "required",
+          "description": "Get user's NFT collection with enhanced stats",
+          "response": {
+            "nfts": "array",
+            "stats": {
+              "total": "number",
+              "holding": "number",
+              "locked": "number",
+              "listed": "number",
+              "sold": "number",
+              "staked": "number",
+              "available": "number",
+              "burned": "number",
+              "totalProfit": "number",
+              "totalValue": "number"
+            }
+          }
+        }
+      },
+      "phaseManagement": {
+        "launchTrading": {
+          "method": "POST",
+          "endpoint": "/api/nft/launch-trading",
+          "auth": "required",
+          "description": "Launch trading phase",
+          "response": {
+            "message": "Trading phase launched successfully",
+            "system": "object"
+          }
+        },
+        "launchBlockchain": {
+          "method": "POST",
+          "endpoint": "/api/nft/launch-blockchain",
+          "auth": "required",
+          "description": "Launch blockchain phase",
+          "response": {
+            "message": "Blockchain phase launched successfully",
+            "system": "object"
+          }
+        }
+      }
+    },
+    "businessFlow": {
+      "adminProcess": {
+        "step1": {
+          "action": "Initialize System",
+          "description": "Creates 500 NFTs in 125 batches",
+          "result": "Batch 1 becomes active with 4 NFTs"
+        },
+        "step2": {
+          "action": "Monitor Sales",
+          "description": "Track batch completion",
+          "result": "Next batch auto-unlocks after 4 sales"
+        },
+        "step3": {
+          "action": "Phase Management",
+          "description": "Control phase transitions",
+          "result": "Unlock new features and pricing"
+        }
+      },
+      "userJourney": {
+        "preLaunch": {
+          "step1": "See current batch (4 NFTs)",
+          "step2": "Buy maximum 2 NFTs at $10 each",
+          "step3": "Cannot sell until 500 admin NFTs sold",
+          "step4": "Can stake NFTs for trading preparation"
+        },
+        "trading": {
+          "step1": "Requires minimum 1 staked NFT",
+          "step2": "Buy 1 Get 1 Free ($20 for 2 NFTs)",
+          "step3": "Up to 40% profit potential",
+          "step4": "Unlimited purchases allowed"
+        },
+        "blockchain": {
+          "step1": "Burn 1 NFT → Get 40 blockchain tokens",
+          "step2": "Blockchain tokens worth $0.25 each",
+          "step3": "Total value: $10 per burned NFT"
+        }
+      },
+      "revenueModel": {
+        "preLaunch": {
+          "calculation": "500 × $10 = $5,000",
+          "description": "Guaranteed revenue from admin NFTs"
+        },
+        "trading": {
+          "calculation": "500,000 × $20 = $10,000,000",
+          "description": "Potential revenue from trading phase"
+        },
+        "userSelling": {
+          "calculation": "40% of all user sales",
+          "description": "Commission from user-to-user sales"
+        }
+      }
+    },
+    "keyFeatures": {
+      "batchSystem": {
+        "sequentialUnlock": "Next batch unlocks after current 4 sold",
+        "fairDistribution": "4 NFTs at a time ensures equal opportunity",
+        "automaticProgression": "System handles batch transitions",
+        "userLimits": "Maximum 2 NFTs per user in pre-launch"
+      },
+      "sellingRestrictions": {
+        "adminPriority": "User selling locked until 500 admin NFTs sold",
+        "stakingRequirements": "Minimum 1 staked NFT for trading phase",
+        "profitDistribution": "40% user, 40% company, 20% parent"
+      },
+      "phaseControls": {
+        "adminControlled": "Phase transitions require admin approval",
+        "progressiveUnlock": "Features unlock based on phase",
+        "marketStability": "Controlled supply and demand"
+      }
+    },
+    "technicalImplementation": {
+      "databaseModels": {
+        "NFT": {
+          "description": "Individual NFT with batch tracking",
+          "fields": [
+            "nftId", "batchId", "batchPosition", "buyPrice", "sellPrice",
+            "status", "isStaked", "phase", "userId", "buyDate", "profit"
+          ]
+        },
+        "NFTSystem": {
+          "description": "System state and phase management",
+          "fields": [
+            "currentPhase", "currentBatch", "totalBatches", "adminNFTsSoldOut",
+            "preLaunchSettings", "tradingSettings", "blockchainSettings"
+          ]
+        },
+        "NFTBatch": {
+          "description": "Batch progress and activation status",
+          "fields": [
+            "batchNumber", "totalNFTs", "soldNFTs", "isActive", "isCompleted"
+          ]
+        }
+      },
+      "keyAlgorithms": {
+        "batchProgression": "Automatic next batch activation after 4 sales",
+        "userLimitEnforcement": "Per-phase purchase restrictions",
+        "profitDistribution": "Multi-party payment splitting",
+        "stakingRequirements": "Trading phase access control"
+      },
+      "securityFeatures": {
+        "authentication": "JWT token based access",
+        "authorization": "Role-based permissions",
+        "inputValidation": "All user inputs sanitized",
+        "transactionIntegrity": "Atomic database operations"
+      }
+    },
+    "errorHandling": {
+      "commonErrors": {
+        "PHASE_INACTIVE": {
+          "message": "Pre-launch phase is not active",
+          "httpCode": 400
+        },
+        "USER_LIMIT_EXCEEDED": {
+          "message": "Maximum 2 NFTs per user in pre-launch phase",
+          "httpCode": 400
+        },
+        "BATCH_SOLD_OUT": {
+          "message": "No NFTs available in current batch",
+          "httpCode": 400
+        },
+        "INSUFFICIENT_FUNDS": {
+          "message": "Insufficient balance",
+          "httpCode": 400
+        },
+        "SELLING_LOCKED": {
+          "message": "User NFT selling is locked until all 500 admin NFTs are sold",
+          "httpCode": 400
+        },
+        "STAKING_REQUIRED": {
+          "message": "Minimum 1 NFT must be staked for trading phase",
+          "httpCode": 400
+        }
+      }
+    },
+    "integrationGuide": {
+      "frontend": {
+        "authentication": "Implement JWT token management",
+        "batchDisplay": "Show only current batch NFTs",
+        "progressTracking": "Display batch completion status",
+        "phaseIndicators": "Show current system phase",
+        "userLimits": "Enforce purchase restrictions"
+      },
+      "mobileApp": {
+        "realTimeUpdates": "WebSocket for batch changes",
+        "pushNotifications": "Batch unlock notifications",
+        "offlineSupport": "Cache current batch data",
+        "paymentIntegration": "Secure transaction processing"
+      }
+    },
+    "testingScenarios": {
+      "batchProgression": {
+        "scenario": "Test automatic batch unlock after 4 sales",
+        "steps": [
+          "Initialize system",
+          "Buy 4 NFTs from batch 1",
+          "Verify batch 2 becomes active",
+          "Verify batch 1 marked as completed"
+        ]
+      },
+      "userLimits": {
+        "scenario": "Test user purchase limits in pre-launch",
+        "steps": [
+          "User buys 2 NFTs",
+          "Attempt to buy 3rd NFT",
+          "Verify rejection with limit exceeded error"
+        ]
+      },
+      "sellingRestriction": {
+        "scenario": "Test user selling lock until admin NFTs sold",
+        "steps": [
+          "User owns NFT",
+          "Attempt to sell NFT",
+          "Verify rejection with selling locked error",
+          "Sell all 500 admin NFTs",
+          "Verify user can now sell NFT"
+        ]
+      }
+    }
+  }
+}

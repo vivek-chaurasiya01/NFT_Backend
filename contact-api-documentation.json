@@ -1,0 +1,240 @@
+{
+  "contact_api_documentation": {
+    "base_url": "http://localhost:5000/api/contacts",
+    
+    "endpoints": {
+      "create_contact": {
+        "method": "POST",
+        "url": "/api/contacts",
+        "description": "Naya contact banao",
+        "request_body": {
+          "name": "Vivek Chaurasiya",
+          "email": "vivek@example.com",
+          "phone": "9876543210",
+          "description": "Full Stack Developer"
+        },
+        "response": {
+          "success": true,
+          "data": {
+            "_id": "64a1b2c3d4e5f6789012345",
+            "name": "Vivek Chaurasiya",
+            "email": "vivek@example.com",
+            "phone": "9876543210",
+            "description": "Full Stack Developer",
+            "createdAt": "2024-01-15T10:30:00.000Z",
+            "updatedAt": "2024-01-15T10:30:00.000Z"
+          }
+        }
+      },
+
+      "get_all_contacts": {
+        "method": "GET",
+        "url": "/api/contacts",
+        "description": "Saare contacts get karo",
+        "response": {
+          "success": true,
+          "data": [
+            {
+              "_id": "64a1b2c3d4e5f6789012345",
+              "name": "Vivek Chaurasiya",
+              "email": "vivek@example.com",
+              "phone": "9876543210",
+              "description": "Full Stack Developer",
+              "createdAt": "2024-01-15T10:30:00.000Z",
+              "updatedAt": "2024-01-15T10:30:00.000Z"
+            },
+            {
+              "_id": "64a1b2c3d4e5f6789012346",
+              "name": "Rahul Sharma",
+              "email": "rahul@example.com",
+              "phone": "9876543211",
+              "description": "UI/UX Designer",
+              "createdAt": "2024-01-15T11:00:00.000Z",
+              "updatedAt": "2024-01-15T11:00:00.000Z"
+            }
+          ]
+        }
+      },
+
+      "get_contact_by_id": {
+        "method": "GET",
+        "url": "/api/contacts/:id",
+        "description": "Specific contact get karo",
+        "example_url": "/api/contacts/64a1b2c3d4e5f6789012345",
+        "response": {
+          "success": true,
+          "data": {
+            "_id": "64a1b2c3d4e5f6789012345",
+            "name": "Vivek Chaurasiya",
+            "email": "vivek@example.com",
+            "phone": "9876543210",
+            "description": "Full Stack Developer",
+            "createdAt": "2024-01-15T10:30:00.000Z",
+            "updatedAt": "2024-01-15T10:30:00.000Z"
+          }
+        }
+      },
+
+      "update_contact": {
+        "method": "PUT",
+        "url": "/api/contacts/:id",
+        "description": "Contact update karo",
+        "example_url": "/api/contacts/64a1b2c3d4e5f6789012345",
+        "request_body": {
+          "name": "Vivek Kumar Chaurasiya",
+          "email": "vivek.updated@example.com",
+          "phone": "9999999999",
+          "description": "Senior Full Stack Developer"
+        },
+        "response": {
+          "success": true,
+          "data": {
+            "_id": "64a1b2c3d4e5f6789012345",
+            "name": "Vivek Kumar Chaurasiya",
+            "email": "vivek.updated@example.com",
+            "phone": "9999999999",
+            "description": "Senior Full Stack Developer",
+            "createdAt": "2024-01-15T10:30:00.000Z",
+            "updatedAt": "2024-01-15T12:00:00.000Z"
+          }
+        }
+      },
+
+      "delete_contact": {
+        "method": "DELETE",
+        "url": "/api/contacts/:id",
+        "description": "Contact delete karo",
+        "example_url": "/api/contacts/64a1b2c3d4e5f6789012345",
+        "response": {
+          "success": true,
+          "message": "Contact deleted successfully"
+        }
+      }
+    },
+
+    "curl_examples": {
+      "create": "curl -X POST http://localhost:5000/api/contacts -H \"Content-Type: application/json\" -d '{\"name\":\"Vivek\",\"email\":\"vivek@test.com\",\"phone\":\"9876543210\",\"description\":\"Developer\"}'",
+      "get_all": "curl -X GET http://localhost:5000/api/contacts",
+      "get_by_id": "curl -X GET http://localhost:5000/api/contacts/64a1b2c3d4e5f6789012345",
+      "update": "curl -X PUT http://localhost:5000/api/contacts/64a1b2c3d4e5f6789012345 -H \"Content-Type: application/json\" -d '{\"name\":\"Updated Name\",\"email\":\"updated@test.com\",\"phone\":\"9999999999\",\"description\":\"Updated Description\"}'",
+      "delete": "curl -X DELETE http://localhost:5000/api/contacts/64a1b2c3d4e5f6789012345"
+    },
+
+    "postman_collection": {
+      "info": {
+        "name": "Contact API",
+        "description": "Contact CRUD operations"
+      },
+      "item": [
+        {
+          "name": "Create Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vivek Chaurasiya\",\n  \"email\": \"vivek@example.com\",\n  \"phone\": \"9876543210\",\n  \"description\": \"Full Stack Developer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "contacts"]
+            }
+          }
+        },
+        {
+          "name": "Get All Contacts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/contacts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "contacts"]
+            }
+          }
+        },
+        {
+          "name": "Get Contact By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/contacts/{{contact_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "contacts", "{{contact_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Contact",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"updated@example.com\",\n  \"phone\": \"9999999999\",\n  \"description\": \"Updated Description\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/contacts/{{contact_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "contacts", "{{contact_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Contact",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/contacts/{{contact_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "contacts", "{{contact_id}}"]
+            }
+          }
+        }
+      ],
+      "variable": [
+        {
+          "key": "base_url",
+          "value": "http://localhost:5000"
+        },
+        {
+          "key": "contact_id",
+          "value": "64a1b2c3d4e5f6789012345"
+        }
+      ]
+    },
+
+    "error_responses": {
+      "validation_error": {
+        "status": 400,
+        "response": {
+          "message": "Validation error",
+          "error": "Name is required"
+        }
+      },
+      "not_found": {
+        "status": 404,
+        "response": {
+          "message": "Contact not found"
+        }
+      },
+      "server_error": {
+        "status": 500,
+        "response": {
+          "message": "Server error",
+          "error": "Database connection failed"
+        }
+      }
+    }
+  }
+}

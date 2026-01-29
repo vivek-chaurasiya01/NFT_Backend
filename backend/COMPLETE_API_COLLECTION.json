@@ -1,0 +1,291 @@
+{
+  "info": {
+    "name": "Complete MLM NFT Backend APIs",
+    "description": "All APIs in one collection - Ready to use",
+    "baseUrl": "http://localhost:5000",
+    "version": "1.0.0"
+  },
+  "variables": {
+    "baseUrl": "http://localhost:5000",
+    "userToken": "",
+    "adminToken": "",
+    "superAdminToken": ""
+  },
+  "apis": {
+    "🔐_Authentication": {
+      "user_register": {
+        "method": "POST",
+        "url": "/api/auth/register",
+        "body": {
+          "name": "John Doe",
+          "email": "john@example.com",
+          "mobile": "9876543210",
+          "password": "123456",
+          "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+          "referralCode": ""
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/auth/register -H \"Content-Type: application/json\" -d '{\"name\":\"John Doe\",\"email\":\"john@example.com\",\"mobile\":\"9876543210\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\"}'"
+      },
+      "user_login": {
+        "method": "POST",
+        "url": "/api/auth/login",
+        "body": {
+          "email": "john@example.com",
+          "password": "123456"
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"john@example.com\",\"password\":\"123456\"}'"
+      },
+      "get_all_users": {
+        "method": "GET",
+        "url": "/api/auth/Getuser",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/auth/Getuser -H \"Authorization: Bearer {{userToken}}\""
+      }
+    },
+    "🏢_SuperAdmin": {
+      "admin_register": {
+        "method": "POST",
+        "url": "/api/SuperAdmin/register",
+        "body": {
+          "name": "Super Admin",
+          "email": "admin@example.com",
+          "mobile": "1234567890",
+          "cryptoWalletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+          "password": "admin123"
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/SuperAdmin/register -H \"Content-Type: application/json\" -d '{\"name\":\"Super Admin\",\"email\":\"admin@example.com\",\"mobile\":\"1234567890\",\"cryptoWalletAddress\":\"0x1234567890abcdef1234567890abcdef12345678\",\"password\":\"admin123\"}'"
+      },
+      "admin_login": {
+        "method": "POST",
+        "url": "/api/SuperAdmin/login",
+        "body": {
+          "email": "admin@example.com",
+          "password": "admin123"
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/SuperAdmin/login -H \"Content-Type: application/json\" -d '{\"email\":\"admin@example.com\",\"password\":\"admin123\"}'"
+      },
+      "company_balance": {
+        "method": "GET",
+        "url": "/api/SuperAdmin/company-balance",
+        "headers": {"Authorization": "Bearer {{superAdminToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/SuperAdmin/company-balance -H \"Authorization: Bearer {{superAdminToken}}\""
+      },
+      "company_transactions": {
+        "method": "GET",
+        "url": "/api/SuperAdmin/company-transactions",
+        "headers": {"Authorization": "Bearer {{superAdminToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/SuperAdmin/company-transactions -H \"Authorization: Bearer {{superAdminToken}}\""
+      },
+      "all_transactions": {
+        "method": "GET",
+        "url": "/api/SuperAdmin/all-transactions?page=1&limit=50",
+        "headers": {"Authorization": "Bearer {{superAdminToken}}"},
+        "curl": "curl -X GET \"{{baseUrl}}/api/SuperAdmin/all-transactions?page=1&limit=50\" -H \"Authorization: Bearer {{superAdminToken}}\""
+      },
+      "transaction_stats": {
+        "method": "GET",
+        "url": "/api/SuperAdmin/transaction-stats",
+        "headers": {"Authorization": "Bearer {{superAdminToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/SuperAdmin/transaction-stats -H \"Authorization: Bearer {{superAdminToken}}\""
+      }
+    },
+    "👤_User_Management": {
+      "user_profile": {
+        "method": "GET",
+        "url": "/api/user/profile",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/user/profile -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "user_dashboard": {
+        "method": "GET",
+        "url": "/api/user/dashboard",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/user/dashboard -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "mlm_tree": {
+        "method": "GET",
+        "url": "/api/user/mlm-tree",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/user/mlm-tree -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "mlm_earnings": {
+        "method": "GET",
+        "url": "/api/user/mlm-earnings",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/user/mlm-earnings -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "team_members": {
+        "method": "GET",
+        "url": "/api/user/team",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/user/team -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "user_transactions": {
+        "method": "GET",
+        "url": "/api/user/transactions",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/user/transactions -H \"Authorization: Bearer {{userToken}}\""
+      }
+    },
+    "💰_Wallet_Operations": {
+      "activate_wallet": {
+        "method": "POST",
+        "url": "/api/wallet/activate",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "body": {
+          "txHash": "0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+          "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/wallet/activate -H \"Authorization: Bearer {{userToken}}\" -H \"Content-Type: application/json\" -d '{\"txHash\":\"0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\"}'"
+      },
+      "get_balance": {
+        "method": "GET",
+        "url": "/api/wallet/balance",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/wallet/balance -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "withdraw_funds": {
+        "method": "POST",
+        "url": "/api/wallet/withdraw",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "body": {
+          "amount": 25.50,
+          "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/wallet/withdraw -H \"Authorization: Bearer {{userToken}}\" -H \"Content-Type: application/json\" -d '{\"amount\":25.50,\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\"}'"
+      }
+    },
+    "🎨_NFT_Operations": {
+      "nft_marketplace": {
+        "method": "GET",
+        "url": "/api/nft/marketplace",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/nft/marketplace -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "buy_nft": {
+        "method": "POST",
+        "url": "/api/nft/buy",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "body": {
+          "nftId": "ADMIN_BATCH_1_1_1234567890"
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/nft/buy -H \"Authorization: Bearer {{userToken}}\" -H \"Content-Type: application/json\" -d '{\"nftId\":\"ADMIN_BATCH_1_1_1234567890\"}'"
+      },
+      "sell_nft": {
+        "method": "POST",
+        "url": "/api/nft/sell/ADMIN_BATCH_1_1_1234567890",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X POST {{baseUrl}}/api/nft/sell/ADMIN_BATCH_1_1_1234567890 -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "my_nfts": {
+        "method": "GET",
+        "url": "/api/nft/my-nfts",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/nft/my-nfts -H \"Authorization: Bearer {{userToken}}\""
+      }
+    },
+    "🏗️_Admin_NFT_Management": {
+      "create_nft_batch": {
+        "method": "POST",
+        "url": "/api/admin-settings/nft/create-batch",
+        "headers": {"Authorization": "Bearer {{adminToken}}"},
+        "body": {
+          "batchSize": 4,
+          "basePrice": 15
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/admin-settings/nft/create-batch -H \"Authorization: Bearer {{adminToken}}\" -H \"Content-Type: application/json\" -d '{\"batchSize\":4,\"basePrice\":15}'"
+      },
+      "nft_stats": {
+        "method": "GET",
+        "url": "/api/admin-settings/nft/stats",
+        "headers": {"Authorization": "Bearer {{adminToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/admin-settings/nft/stats -H \"Authorization: Bearer {{adminToken}}\""
+      }
+    },
+    "📦_Package_Management": {
+      "get_plans": {
+        "method": "GET",
+        "url": "/api/package/plans",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/package/plans -H \"Authorization: Bearer {{userToken}}\""
+      },
+      "upgrade_plan": {
+        "method": "POST",
+        "url": "/api/package/upgrade",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "body": {
+          "planType": "plan50"
+        },
+        "curl": "curl -X POST {{baseUrl}}/api/package/upgrade -H \"Authorization: Bearer {{userToken}}\" -H \"Content-Type: application/json\" -d '{\"planType\":\"plan50\"}'"
+      },
+      "current_package": {
+        "method": "GET",
+        "url": "/api/package/current",
+        "headers": {"Authorization": "Bearer {{userToken}}"},
+        "curl": "curl -X GET {{baseUrl}}/api/package/current -H \"Authorization: Bearer {{userToken}}\""
+      }
+    },
+    "👥_MLM_System": {
+      "mlm_hierarchy": {
+        "method": "GET",
+        "url": "/api/mlm/hierarchy",
+        "curl": "curl -X GET {{baseUrl}}/api/mlm/hierarchy"
+      },
+      "user_tree": {
+        "method": "GET",
+        "url": "/api/mlm/user-tree/USER_ID",
+        "curl": "curl -X GET {{baseUrl}}/api/mlm/user-tree/675a1b2c3d4e5f6789012345"
+      },
+      "root_users": {
+        "method": "GET",
+        "url": "/api/mlm/root-users",
+        "curl": "curl -X GET {{baseUrl}}/api/mlm/root-users"
+      }
+    },
+    "🔧_System_Utils": {
+      "server_test": {
+        "method": "GET",
+        "url": "/test",
+        "curl": "curl -X GET {{baseUrl}}/test"
+      },
+      "mlm_test": {
+        "method": "GET",
+        "url": "/api/mlm/test",
+        "curl": "curl -X GET {{baseUrl}}/api/mlm/test"
+      }
+    }
+  },
+  "quick_start": {
+    "step_1": "Server test: GET /test",
+    "step_2": "Register user: POST /api/auth/register",
+    "step_3": "Login user: POST /api/auth/login (save token)",
+    "step_4": "Activate wallet: POST /api/wallet/activate",
+    "step_5": "Check marketplace: GET /api/nft/marketplace",
+    "step_6": "Buy NFT: POST /api/nft/buy",
+    "step_7": "Sell NFT: POST /api/nft/sell/:nftId"
+  },
+  "business_logic": {
+    "registration": "$10 fee → Company wallet + MLM distribution",
+    "nft_selling": "40% user, 40% company, 20% parent",
+    "nft_generation": "1 sold NFT → 2 new NFTs (1 locked, 1 listed)",
+    "mlm_levels": "Max 10 parent levels get $1 each"
+  },
+  "common_responses": {
+    "success": {
+      "status": 200,
+      "message": "Operation successful"
+    },
+    "error_401": {
+      "status": 401,
+      "message": "Invalid or expired token"
+    },
+    "error_400": {
+      "status": 400,
+      "message": "Bad request or validation error"
+    },
+    "error_500": {
+      "status": 500,
+      "message": "Server error"
+    }
+  }
+}

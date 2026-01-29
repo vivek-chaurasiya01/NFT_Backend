@@ -1,0 +1,204 @@
+{
+  "admin_nft_to_user_process": {
+    "title": "Admin NFT Creation → User Purchase → Sell Complete Flow",
+    "overview": "Complete process flow when admin creates NFT and user buys/sells it",
+    
+    "step_1_admin_creates_nft": {
+      "action": "Admin creates NFT batch",
+      "api_endpoint": "POST /api/admin-settings/nft/create-batch",
+      "request_body": {
+        "batchSize": 4,
+        "basePrice": 15
+      },
+      "nft_created": {
+        "userId": null,
+        "nftId": "ADMIN_BATCH_1_1_1234567890",
+        "batchId": 1,
+        "buyPrice": 15,
+        "sellPrice": 30,
+        "status": "listed",
+        "generation": 1,
+        "isLocked": false
+      },
+      "result": "NFT available in marketplace for users to buy"
+    },
+
+    "step_2_user_purchases_nft": {
+      "action": "User buys admin NFT from marketplace",
+      "api_endpoint": "POST /api/nft/buy",
+      "request_body": {
+        "nftId": "ADMIN_BATCH_1_1_1234567890"
+      },
+      "before_purchase": {
+        "user_balance": 50,
+        "nft_owner": null,
+        "nft_status": "listed"
+      },
+      "after_purchase": {
+        "user_balance": 35,
+        "nft_owner": "user123",
+        "nft_status": "hold",
+        "amount_deducted": 15
+      },
+      "transaction_created": {
+        "type": "nft_purchase",
+        "amount": 15,
+        "description": "NFT purchased: ADMIN_BATCH_1_1_1234567890"
+      }
+    },
+
+    "step_3_user_sells_nft": {
+      "action": "User sells NFT (same process as normal NFT)",
+      "api_endpoint": "POST /api/nft/sell/ADMIN_BATCH_1_1_1234567890",
+      "sell_price": 30,
+      "profit_distribution": {
+        "total_sale_amount": 30,
+        "user_share": {
+          "percentage": "40%",
+          "amount": 12,
+          "description": "User gets 40% of sale price"
+        },
+        "company_share": {
+          "percentage": "40%",
+          "amount": 12,
+          "description": "Company gets 40% of sale price"
+        },
+        "parent_share": {
+          "percentage": "20%",
+          "amount": 6,
+          "description": "Direct parent gets 20% of sale price"
+        }
+      },
+      "user_balance_update": {
+        "before_sell": 35,
+        "after_sell": 47,
+        "profit_added": 12
+      },
+      "new_nfts_generated": [
+        {
+          "nftId": "NFT_1234567890_1_user123",
+          "buyPrice": 15,
+          "sellPrice": 30,
+          "status": "locked",
+          "isLocked": true,
+          "generation": 2
+        },
+        {
+          "nftId": "NFT_1234567890_2_user123",
+          "buyPrice": 15,
+          "sellPrice": 30,
+          "status": "listed",
+          "isLocked": false,
+          "generation": 2
+        }
+      ]
+    },
+
+    "financial_summary": {
+      "user_financial_flow": {
+        "initial_balance": 50,
+        "nft_purchase_cost": -15,
+        "nft_sale_profit": 12,
+        "final_balance": 47,
+        "net_result": -3,
+        "note": "User loses $3 on first sale but gets 2 new NFTs"
+      },
+      "company_earnings": {
+        "from_nft_purchase": 15,
+        "from_nft_sale": 12,
+        "total_company_earning": 27
+      },
+      "parent_bonus": {
+        "amount": 6,
+        "condition": "Only if user has active parent"
+      }
+    },
+
+    "key_differences": {
+      "admin_nft_vs_user_nft": {
+        "creation": {
+          "admin_nft": "Created by admin with userId: null",
+          "user_nft": "Created when user sells existing NFT"
+        },
+        "initial_status": {
+          "admin_nft": "status: 'listed' (ready to buy)",
+          "user_nft": "status: 'hold' or 'locked'"
+        },
+        "marketplace_visibility": {
+          "admin_nft": "Visible immediately after creation",
+          "user_nft": "Visible only if status is 'listed'"
+        }
+      }
+    },
+
+    "business_logic": {
+      "nft_lifecycle": [
+        "Admin creates → listed",
+        "User buys → hold",
+        "User sells → sold",
+        "2 new NFTs generate → 1 locked, 1 listed"
+      ],
+      "profit_mechanism": {
+        "buy_price": "Set by admin or previous sale",
+        "sell_price": "Always 2x buy price",
+        "profit_split": "40% user, 40% company, 20% parent"
+      },
+      "generation_system": {
+        "generation_1": "Original admin NFTs",
+        "generation_2": "NFTs created from gen 1 sales",
+        "generation_n": "Each sale creates next generation"
+      }
+    },
+
+    "api_endpoints_summary": {
+      "admin_endpoints": {
+        "create_nft_batch": "POST /api/admin-settings/nft/create-batch",
+        "get_nft_stats": "GET /api/admin-settings/nft/stats"
+      },
+      "user_endpoints": {
+        "view_marketplace": "GET /api/nft/marketplace",
+        "buy_nft": "POST /api/nft/buy",
+        "sell_nft": "POST /api/nft/sell/:nftId",
+        "my_nfts": "GET /api/nft/my-nfts"
+      }
+    },
+
+    "transaction_types_created": [
+      {
+        "type": "nft_purchase",
+        "when": "User buys NFT",
+        "amount": "Negative (deducted from user)"
+      },
+      {
+        "type": "nft_sale",
+        "when": "User sells NFT",
+        "amount": "Positive (user's 40% share)"
+      },
+      {
+        "type": "company_earning",
+        "when": "NFT purchase and sale",
+        "amount": "Company's share"
+      },
+      {
+        "type": "nft_parent_bonus",
+        "when": "User sells NFT",
+        "amount": "Parent's 20% share"
+      }
+    ],
+
+    "validation_rules": {
+      "user_can_buy_if": [
+        "User is active",
+        "User is not frozen",
+        "User can trade",
+        "User has sufficient balance",
+        "Daily investment limit not exceeded"
+      ],
+      "user_can_sell_if": [
+        "User owns the NFT",
+        "NFT status is 'hold'",
+        "User has more than 1 NFT (cannot sell last NFT)"
+      ]
+    }
+  }
+}

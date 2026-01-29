@@ -1,0 +1,371 @@
+{
+  "admin_nft_apis_complete": {
+    "overview": {
+      "admin_email_required": "admin@growtradenfts.com",
+      "base_url": "http://localhost:5000",
+      "authentication": "Bearer token required",
+      "total_nfts": 500,
+      "batch_system": "125 batches, 4 NFTs each"
+    },
+
+    "admin_nft_creation_apis": {
+      "initialize_nft_system": {
+        "method": "POST",
+        "url": "/api/nft/initialize",
+        "description": "Admin creates complete NFT system with 500 NFTs",
+        "auth": "Required (admin only)",
+        "request_body": "No body required",
+        "response": {
+          "message": "NFT System initialized successfully",
+          "system": {
+            "currentPhase": "pre-launch",
+            "currentBatch": 1,
+            "totalBatches": 125
+          },
+          "totalNFTs": 500,
+          "totalBatches": 125,
+          "batchSize": 4
+        },
+        "what_it_creates": [
+          "500 NFTs in database",
+          "125 batch records",
+          "NFT system configuration",
+          "First batch activated"
+        ]
+      },
+
+      "create_nft_batch": {
+        "method": "POST",
+        "url": "/api/admin/nft-batch",
+        "description": "Admin creates custom NFT batch",
+        "auth": "Required (admin only)",
+        "request_body": {
+          "batchNumber": 126,
+          "totalNFTs": 4,
+          "basePrice": 10
+        },
+        "response": {
+          "success": true,
+          "message": "NFT batch created",
+          "data": {
+            "_id": "batch_id",
+            "batchNumber": 126,
+            "totalNFTs": 4,
+            "soldNFTs": 0,
+            "isActive": false,
+            "isCompleted": false
+          }
+        }
+      }
+    },
+
+    "admin_nft_management_apis": {
+      "get_nft_status": {
+        "method": "GET",
+        "url": "/api/nft/status",
+        "description": "Check NFT system status and progress",
+        "auth": "Required",
+        "response": {
+          "currentPhase": "pre-launch",
+          "preLaunch": {
+            "totalNFTs": 500,
+            "soldNFTs": 45,
+            "pricePerNFT": 10,
+            "maxPerUser": 2,
+            "isActive": true,
+            "availableNFTs": 455
+          },
+          "trading": {
+            "totalNFTs": 500000,
+            "tradingPrice": 20,
+            "buyOneGetOneFree": true,
+            "isActive": false
+          },
+          "blockchain": {
+            "burnRatio": 40,
+            "blockchainPrice": 0.25,
+            "isLaunched": false
+          }
+        }
+      },
+
+      "get_all_nfts": {
+        "method": "GET",
+        "url": "/api/admin/nfts",
+        "description": "Admin views all NFTs in system",
+        "auth": "Required (admin only)",
+        "response": {
+          "success": true,
+          "data": [
+            {
+              "_id": "nft_id",
+              "nftId": "NFT_BATCH_1_1",
+              "batchId": 1,
+              "batchPosition": 1,
+              "buyPrice": 10,
+              "sellPrice": 20,
+              "status": "available",
+              "phase": "pre-launch",
+              "userId": null,
+              "buyDate": null
+            }
+          ]
+        }
+      },
+
+      "unlock_nft_batch": {
+        "method": "PATCH",
+        "url": "/api/admin/nft-batch/:batchId/unlock",
+        "description": "Admin manually unlocks NFT batch",
+        "auth": "Required (admin only)",
+        "response": {
+          "success": true,
+          "message": "Batch unlocked",
+          "data": {
+            "_id": "batch_id",
+            "batchNumber": 5,
+            "isActive": true,
+            "isUnlocked": true
+          }
+        }
+      },
+
+      "launch_blockchain_phase": {
+        "method": "POST",
+        "url": "/api/nft/launch-blockchain",
+        "description": "Admin launches blockchain phase",
+        "auth": "Required (admin only)",
+        "response": {
+          "message": "Blockchain phase launched successfully",
+          "system": {
+            "currentPhase": "blockchain",
+            "blockchainSettings": {
+              "burnRatio": 40,
+              "blockchainPrice": 0.25,
+              "isLaunched": true
+            }
+          }
+        }
+      }
+    },
+
+    "admin_user_management_apis": {
+      "get_user_nfts": {
+        "method": "GET",
+        "url": "/api/admin/user/:userId/nfts",
+        "description": "Admin views any user's NFTs",
+        "auth": "Required (admin only)",
+        "example_url": "/api/admin/user/64a1b2c3d4e5f6789012345/nfts",
+        "response": {
+          "nfts": [
+            {
+              "_id": "nft_id",
+              "nftId": "NFT_BATCH_1_1",
+              "status": "sold",
+              "holdStatus": "hold",
+              "buyPrice": 10,
+              "buyDate": "2024-01-15T10:30:00.000Z"
+            }
+          ],
+          "stats": {
+            "total": 2,
+            "holdNFTs": 1,
+            "sellNFTs": 1,
+            "totalProfit": 8,
+            "totalValue": 20
+          },
+          "userInfo": {
+            "name": "User Name",
+            "email": "user@example.com"
+          },
+          "message": "Admin viewing user NFTs"
+        }
+      },
+
+      "get_user_dashboard": {
+        "method": "GET",
+        "url": "/api/admin/user/:userId/dashboard",
+        "description": "Admin views any user's dashboard",
+        "auth": "Required (admin only)",
+        "response": {
+          "stats": {
+            "balance": 150.50,
+            "totalEarnings": 45.20,
+            "nftCount": 3,
+            "totalInvestment": 30,
+            "userInfo": {
+              "name": "User Name",
+              "email": "user@example.com",
+              "referralCode": "REF123",
+              "isActive": true
+            }
+          },
+          "message": "Admin viewing user dashboard"
+        }
+      }
+    },
+
+    "admin_control_apis": {
+      "freeze_user": {
+        "method": "PATCH",
+        "url": "/api/admin/users/:userId/freeze",
+        "description": "Admin freezes/unfreezes user account",
+        "auth": "Required (admin only)",
+        "request_body": {
+          "isFrozen": true
+        },
+        "response": {
+          "success": true,
+          "message": "User updated",
+          "data": {
+            "_id": "user_id",
+            "name": "User Name",
+            "isFrozen": true
+          }
+        }
+      },
+
+      "control_trading": {
+        "method": "PATCH",
+        "url": "/api/admin/users/:userId/trading",
+        "description": "Admin enables/disables user trading",
+        "auth": "Required (admin only)",
+        "request_body": {
+          "canTrade": false
+        },
+        "response": {
+          "success": true,
+          "message": "Trading permission updated"
+        }
+      },
+
+      "control_withdrawal": {
+        "method": "PATCH",
+        "url": "/api/admin/users/:userId/withdrawal",
+        "description": "Admin enables/disables user withdrawal",
+        "auth": "Required (admin only)",
+        "request_body": {
+          "canWithdraw": false
+        }
+      }
+    },
+
+    "admin_financial_apis": {
+      "company_balance": {
+        "method": "GET",
+        "url": "/api/admin/company-balance",
+        "description": "Get company wallet balance and breakdown",
+        "auth": "Required (admin only)",
+        "response": {
+          "success": true,
+          "data": {
+            "companyWallet": "COMPANY_WALLET_ADDRESS",
+            "totalBalance": 2500.75,
+            "sourceBreakdown": [
+              {
+                "_id": "NFT Sales (40%)",
+                "amount": 1200.50,
+                "count": 60
+              },
+              {
+                "_id": "Parent Share (20%)",
+                "amount": 800.25,
+                "count": 40
+              }
+            ],
+            "lastUpdated": "2024-01-15T12:00:00.000Z"
+          }
+        }
+      },
+
+      "company_transactions": {
+        "method": "GET",
+        "url": "/api/admin/company-transactions",
+        "description": "Get all company earning transactions",
+        "auth": "Required (admin only)",
+        "response": {
+          "success": true,
+          "data": {
+            "transactions": [
+              {
+                "_id": "transaction_id",
+                "type": "company_earning",
+                "amount": 8,
+                "description": "NFT sale - Company share (40%): $8 from total $20",
+                "createdAt": "2024-01-15T10:30:00.000Z",
+                "userId": {
+                  "name": "User Name",
+                  "email": "user@example.com"
+                }
+              }
+            ],
+            "totalEarnings": 2500.75,
+            "companyWallet": "COMPANY_WALLET_ADDRESS"
+          }
+        }
+      }
+    },
+
+    "curl_examples": {
+      "initialize_system": "curl -X POST http://localhost:5000/api/nft/initialize -H \"Authorization: Bearer admin_token\"",
+      "get_status": "curl -X GET http://localhost:5000/api/nft/status -H \"Authorization: Bearer admin_token\"",
+      "get_all_nfts": "curl -X GET http://localhost:5000/api/admin/nfts -H \"Authorization: Bearer admin_token\"",
+      "create_batch": "curl -X POST http://localhost:5000/api/admin/nft-batch -H \"Authorization: Bearer admin_token\" -H \"Content-Type: application/json\" -d '{\"batchNumber\":126,\"totalNFTs\":4,\"basePrice\":10}'",
+      "unlock_batch": "curl -X PATCH http://localhost:5000/api/admin/nft-batch/BATCH_ID/unlock -H \"Authorization: Bearer admin_token\"",
+      "launch_blockchain": "curl -X POST http://localhost:5000/api/nft/launch-blockchain -H \"Authorization: Bearer admin_token\"",
+      "freeze_user": "curl -X PATCH http://localhost:5000/api/admin/users/USER_ID/freeze -H \"Authorization: Bearer admin_token\" -H \"Content-Type: application/json\" -d '{\"isFrozen\":true}'",
+      "get_user_nfts": "curl -X GET http://localhost:5000/api/admin/user/USER_ID/nfts -H \"Authorization: Bearer admin_token\"",
+      "company_balance": "curl -X GET http://localhost:5000/api/admin/company-balance -H \"Authorization: Bearer admin_token\""
+    },
+
+    "admin_workflow": {
+      "step_1_setup": {
+        "action": "Initialize NFT System",
+        "api": "POST /api/nft/initialize",
+        "result": "500 NFTs created in 125 batches"
+      },
+      "step_2_monitor": {
+        "action": "Monitor System Status",
+        "api": "GET /api/nft/status",
+        "result": "Check progress and phase status"
+      },
+      "step_3_manage": {
+        "action": "Manage Users & NFTs",
+        "apis": [
+          "GET /api/admin/nfts - View all NFTs",
+          "GET /api/admin/user/:userId/nfts - View user NFTs",
+          "PATCH /api/admin/users/:userId/freeze - Control users"
+        ]
+      },
+      "step_4_financial": {
+        "action": "Monitor Finances",
+        "apis": [
+          "GET /api/admin/company-balance - Company earnings",
+          "GET /api/admin/company-transactions - Transaction history"
+        ]
+      },
+      "step_5_phases": {
+        "action": "Control Phases",
+        "apis": [
+          "POST /api/nft/launch-blockchain - Launch blockchain phase"
+        ]
+      }
+    },
+
+    "admin_permissions": {
+      "required_email": "admin@growtradenfts.com",
+      "capabilities": [
+        "Create 500 NFTs system",
+        "View all users and their NFTs",
+        "Freeze/unfreeze users",
+        "Control trading permissions",
+        "Control withdrawal permissions", 
+        "View company wallet balance",
+        "Monitor all transactions",
+        "Launch blockchain phase",
+        "Create custom NFT batches",
+        "Unlock batches manually"
+      ]
+    }
+  }
+}

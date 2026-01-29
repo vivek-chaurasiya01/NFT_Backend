@@ -1,0 +1,149 @@
+{
+  "nftAPIs": {
+    "baseURL": "http://localhost:5000/api/nft",
+    "userToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g",
+    "endpoints": [
+      {
+        "name": "Initialize NFT System",
+        "method": "POST",
+        "url": "/api/nft/initialize",
+        "description": "Creates 500 NFTs in 125 batches (4 NFTs per batch)",
+        "curl": "curl -X POST http://localhost:5000/api/nft/initialize -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "message": "NFT System initialized successfully",
+          "totalNFTs": 500,
+          "totalBatches": 125,
+          "batchSize": 4
+        }
+      },
+      {
+        "name": "Get NFT Status",
+        "method": "GET",
+        "url": "/api/nft/status",
+        "description": "Get current NFT system status and phase info",
+        "curl": "curl -X GET http://localhost:5000/api/nft/status -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "currentPhase": "pre-launch",
+          "preLaunch": {
+            "availableNFTs": 500,
+            "pricePerNFT": 10,
+            "maxPerUser": 2
+          }
+        }
+      },
+      {
+        "name": "Get Marketplace",
+        "method": "GET",
+        "url": "/api/nft/marketplace",
+        "description": "Get available NFTs from current active batch",
+        "curl": "curl -X GET http://localhost:5000/api/nft/marketplace -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "nfts": "Array of 4 NFTs from current batch",
+          "currentBatch": 1,
+          "batchProgress": "0/4"
+        }
+      },
+      {
+        "name": "Buy Pre-Launch NFT",
+        "method": "POST",
+        "url": "/api/nft/buy-prelaunch",
+        "description": "Purchase NFT in pre-launch phase (max 2 per user, $10 each)",
+        "curl": "curl -X POST http://localhost:5000/api/nft/buy-prelaunch -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "message": "NFT purchased successfully",
+          "nft": "NFT object with details",
+          "batchProgress": "1/4"
+        }
+      },
+      {
+        "name": "Buy Trading NFT",
+        "method": "POST",
+        "url": "/api/nft/buy-trading",
+        "description": "Purchase trading NFTs ($20 = 1 Hold + 1 Sell NFT)",
+        "curl": "curl -X POST http://localhost:5000/api/nft/buy-trading -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "message": "Trading NFTs purchased successfully",
+          "nftsReceived": 2,
+          "nfts": "Array of 2 NFTs (1 Hold + 1 Sell)"
+        }
+      },
+      {
+        "name": "Get My NFTs",
+        "method": "GET",
+        "url": "/api/nft/my-nfts",
+        "description": "Get user's NFT collection with stats",
+        "curl": "curl -X GET http://localhost:5000/api/nft/my-nfts -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "nfts": "Array of user's NFTs",
+          "stats": {
+            "total": 2,
+            "sold": 2,
+            "holdNFTs": 0,
+            "sellNFTs": 0
+          }
+        }
+      },
+      {
+        "name": "Stake NFT",
+        "method": "POST",
+        "url": "/api/nft/stake",
+        "description": "Stake an NFT",
+        "body": {
+          "nftId": "NFT_BATCH_1_1"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/nft/stake -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\" -d '{\"nftId\":\"NFT_BATCH_1_1\"}'",
+        "response": {
+          "message": "NFT staked successfully",
+          "nft": "Updated NFT with isStaked: true"
+        }
+      },
+      {
+        "name": "Burn NFT",
+        "method": "POST",
+        "url": "/api/nft/burn",
+        "description": "Burn an NFT",
+        "body": {
+          "nftId": "NFT_BATCH_1_2"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/nft/burn -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\" -d '{\"nftId\":\"NFT_BATCH_1_2\"}'",
+        "response": {
+          "message": "NFT burned successfully",
+          "nft": "Updated NFT with status: burned"
+        }
+      },
+      {
+        "name": "Sell NFT",
+        "method": "POST",
+        "url": "/api/nft/sell/:nftId",
+        "description": "Sell NFT (only when admin NFTs sold out)",
+        "curl": "curl -X POST http://localhost:5000/api/nft/sell/NFT_BATCH_1_1 -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "message": "NFT sold successfully",
+          "soldPrice": 20,
+          "distribution": {
+            "userShare": 8,
+            "companyShare": 8,
+            "parentShare": 4
+          }
+        }
+      },
+      {
+        "name": "Launch Blockchain Phase",
+        "method": "POST",
+        "url": "/api/nft/launch-blockchain",
+        "description": "Switch to blockchain phase",
+        "curl": "curl -X POST http://localhost:5000/api/nft/launch-blockchain -H \"Content-Type: application/json\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTc5ZTAzOTk2YThjY2YzODY2ZTdmNjIiLCJpYXQiOjE3Njk1OTQ5Mzd9.9VoEagfFoNmDtCc859H7oTzaWAMdvY-7ADDw4Cie94g\"",
+        "response": {
+          "message": "Blockchain phase launched successfully"
+        }
+      }
+    ],
+    "nftSystemFlow": {
+      "phase1": "Pre-Launch: 500 NFTs in 125 batches, $10 each, max 2 per user",
+      "phase2": "Trading: $20 = 1 Hold + 1 Sell NFT, previous holds become sellable",
+      "phase3": "Blockchain: Burn NFTs for blockchain tokens",
+      "batchSystem": "4 NFTs per batch, next batch unlocks when current completes",
+      "sellingRules": "Users can sell only after all 500 admin NFTs sold out"
+    }
+  }
+}

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Payment - Add Balance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .payment-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .quick-btn {
+            padding: 10px;
+            border: 2px solid #e1e8ed;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .quick-btn:hover {
+            border-color: #4facfe;
+            background: #f8f9fa;
+        }
+        
+        .pay-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+        }
+        
+        .pay-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            text-align: center;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .balance-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .current-balance {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="header">
+            <h1>💰 Demo Payment</h1>
+            <p>Add balance to your wallet (Fake Payment)</p>
+        </div>
+        
+        <div class="balance-info">
+            <div class="current-balance">Current Balance: $<span id="currentBalance">0.00</span></div>
+        </div>
+        
+        <div class="form-group">
+            <label for="amount">Amount to Add ($)</label>
+            <input type="number" id="amount" min="1" step="0.01" placeholder="Enter amount">
+        </div>
+        
+        <div class="quick-amounts">
+            <button class="quick-btn" onclick="setAmount(10)">$10</button>
+            <button class="quick-btn" onclick="setAmount(50)">$50</button>
+            <button class="quick-btn" onclick="setAmount(100)">$100</button>
+            <button class="quick-btn" onclick="setAmount(500)">$500</button>
+            <button class="quick-btn" onclick="setAmount(1000)">$1000</button>
+            <button class="quick-btn" onclick="setAmount(10000)">$10K</button>
+        </div>
+        
+        <button class="pay-btn" onclick="processPayment()" id="payBtn">
+            🚀 Add Balance (Demo Payment)
+        </button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing payment...</p>
+        </div>
+        
+        <div class="result" id="result"></div>
+        
+        <div style="margin-top: 30px; text-align: center; color: #7f8c8d; font-size: 0.9em;">
+            <p>⚠️ This is a demo payment system. No real money is processed.</p>
+            <p>After adding balance, you can use all platform features like NFT trading, package upgrades, etc.</p>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            getCurrentBalance();
+        };
+        
+        function setAmount(amount) {
+            document.getElementById('amount').value = amount;
+        }
+        
+        async function getCurrentBalance() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    showResult('Please login first', 'error');
+                    return;
+                }
+                
+                const response = await fetch('/api/wallet/balance', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.balance !== undefined) {
+                    document.getElementById('currentBalance').textContent = data.balance.toFixed(2);
+                }
+            } catch (error) {
+                console.log('Could not fetch balance');
+            }
+        }
+        
+        async function processPayment() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            if (!amount || amount <= 0) {
+                showResult('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showResult('Please login first', 'error');
+                return;
+            }
+            
+            const payBtn = document.getElementById('payBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            payBtn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/admin/demo-add-balance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ amount: amount })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult(`✅ ${data.message}<br>New Balance: $${data.newBalance}<br>Transaction ID: ${data.transaction.txHash}`, 'success');
+                    document.getElementById('currentBalance').textContent = data.newBalance.toFixed(2);
+                    document.getElementById('amount').value = '';
+                } else {
+                    showResult(`❌ ${data.message}`, 'error');
+                }
+                
+            } catch (error) {
+                showResult(`❌ Payment failed: ${error.message}`, 'error');
+            } finally {
+                payBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+        
+        function showResult(message, type) {
+            const result = document.getElementById('result');
+            result.innerHTML = message;
+            result.className = `result ${type}`;
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

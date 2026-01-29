@@ -1,0 +1,174 @@
+{
+  "admin_nft_apis": {
+    "create_nft_batch": {
+      "method": "POST",
+      "endpoint": "/api/admin/nft-batch",
+      "headers": {
+        "Authorization": "Bearer ADMIN_TOKEN",
+        "Content-Type": "application/json"
+      },
+      "request_body": {
+        "batchNumber": 126,
+        "totalNFTs": 4,
+        "basePrice": 10
+      },
+      "response": {
+        "success": true,
+        "message": "NFT batch created",
+        "data": {
+          "_id": "64f8a1b2c3d4e5f6789012ab",
+          "batchNumber": 126,
+          "totalNFTs": 4,
+          "soldNFTs": 0,
+          "isActive": false,
+          "isCompleted": false,
+          "phase": "pre-launch",
+          "createdAt": "2024-01-15T10:30:00.000Z",
+          "updatedAt": "2024-01-15T10:30:00.000Z"
+        }
+      }
+    },
+    "unlock_nft_batch": {
+      "method": "PATCH",
+      "endpoint": "/api/admin/nft-batch/:batchId/unlock",
+      "headers": {
+        "Authorization": "Bearer ADMIN_TOKEN",
+        "Content-Type": "application/json"
+      },
+      "request_body": {},
+      "response": {
+        "success": true,
+        "message": "Batch unlocked",
+        "data": {
+          "_id": "64f8a1b2c3d4e5f6789012ab",
+          "batchNumber": 126,
+          "totalNFTs": 4,
+          "soldNFTs": 0,
+          "isActive": false,
+          "isCompleted": false,
+          "isUnlocked": true,
+          "phase": "pre-launch",
+          "createdAt": "2024-01-15T10:30:00.000Z",
+          "updatedAt": "2024-01-15T10:35:00.000Z"
+        }
+      }
+    },
+    "get_all_nfts": {
+      "method": "GET",
+      "endpoint": "/api/admin/nfts",
+      "headers": {
+        "Authorization": "Bearer ADMIN_TOKEN"
+      },
+      "request_body": {},
+      "response": {
+        "success": true,
+        "data": [
+          {
+            "_id": "64f8a1b2c3d4e5f6789012cd",
+            "nftId": "NFT_BATCH_1_1",
+            "batchId": 1,
+            "batchPosition": 1,
+            "buyPrice": 10,
+            "sellPrice": 20,
+            "status": "sold",
+            "holdStatus": "hold",
+            "isStaked": false,
+            "phase": "pre-launch",
+            "buyDate": "2024-01-15T09:00:00.000Z",
+            "profit": 0,
+            "generation": 1,
+            "userId": {
+              "_id": "64f8a1b2c3d4e5f6789012ef",
+              "name": "John Doe",
+              "email": "john@example.com"
+            },
+            "createdAt": "2024-01-15T08:00:00.000Z",
+            "updatedAt": "2024-01-15T09:00:00.000Z"
+          },
+          {
+            "_id": "64f8a1b2c3d4e5f6789012ce",
+            "nftId": "NFT_BATCH_1_2",
+            "batchId": 1,
+            "batchPosition": 2,
+            "buyPrice": 10,
+            "sellPrice": 20,
+            "status": "available",
+            "holdStatus": null,
+            "isStaked": false,
+            "phase": "pre-launch",
+            "buyDate": null,
+            "profit": 0,
+            "generation": 1,
+            "userId": null,
+            "createdAt": "2024-01-15T08:00:00.000Z",
+            "updatedAt": "2024-01-15T08:00:00.000Z"
+          },
+          {
+            "_id": "64f8a1b2c3d4e5f6789012cf",
+            "nftId": "NFT_BATCH_2_1",
+            "batchId": 2,
+            "batchPosition": 1,
+            "buyPrice": 10,
+            "sellPrice": 20,
+            "status": "sold",
+            "holdStatus": "sell",
+            "isStaked": false,
+            "phase": "pre-launch",
+            "buyDate": "2024-01-15T11:00:00.000Z",
+            "profit": 0,
+            "generation": 1,
+            "userId": {
+              "_id": "64f8a1b2c3d4e5f6789012f0",
+              "name": "Jane Smith",
+              "email": "jane@example.com"
+            },
+            "createdAt": "2024-01-15T08:00:00.000Z",
+            "updatedAt": "2024-01-15T11:00:00.000Z"
+          }
+        ]
+      }
+    }
+  },
+  "additional_admin_controls": {
+    "create_individual_nft": {
+      "method": "POST",
+      "endpoint": "/api/admin/create-nft",
+      "description": "Create individual NFT (if needed)",
+      "request_body": {
+        "nftId": "CUSTOM_NFT_001",
+        "batchId": 999,
+        "buyPrice": 15,
+        "sellPrice": 25,
+        "phase": "pre-launch"
+      }
+    },
+    "activate_batch": {
+      "method": "PATCH",
+      "endpoint": "/api/admin/nft-batch/:batchId/activate",
+      "description": "Activate specific batch for selling"
+    },
+    "get_batch_stats": {
+      "method": "GET",
+      "endpoint": "/api/admin/nft-batch/:batchId/stats",
+      "description": "Get detailed batch statistics"
+    }
+  },
+  "admin_permissions": {
+    "nft_management": [
+      "Create NFT batches",
+      "Unlock/Lock batches",
+      "View all NFTs with user details",
+      "Track NFT sales progress",
+      "Manage batch activation",
+      "Control NFT phases",
+      "Monitor user NFT holdings"
+    ],
+    "batch_controls": [
+      "Create new batches beyond 125",
+      "Set custom batch sizes",
+      "Set custom NFT prices",
+      "Activate/Deactivate batches",
+      "Track batch completion"
+    ]
+  }
+}

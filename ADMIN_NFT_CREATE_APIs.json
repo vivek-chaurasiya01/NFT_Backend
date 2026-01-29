@@ -1,0 +1,87 @@
+{
+  "admin_nft_create_apis": {
+    "initialize_nft_system": {
+      "method": "POST",
+      "endpoint": "/api/nft/initialize",
+      "description": "Creates 500 NFTs automatically in 125 batches",
+      "headers": {
+        "Authorization": "Bearer ADMIN_TOKEN",
+        "Content-Type": "application/json"
+      },
+      "request_body": {},
+      "response": {
+        "message": "NFT System initialized successfully",
+        "system": {
+          "currentPhase": "pre-launch",
+          "currentBatch": 1,
+          "totalBatches": 125,
+          "preLaunchSettings": {
+            "totalNFTs": 500,
+            "soldNFTs": 0,
+            "pricePerNFT": 10,
+            "maxPerUser": 2,
+            "isActive": true,
+            "batchSize": 4
+          },
+          "adminNFTsSoldOut": false
+        },
+        "totalNFTs": 500,
+        "totalBatches": 125,
+        "batchSize": 4
+      }
+    },
+    "create_nft_batch": {
+      "method": "POST",
+      "endpoint": "/api/admin/nft-batch",
+      "description": "Creates custom NFT batch manually",
+      "headers": {
+        "Authorization": "Bearer ADMIN_TOKEN",
+        "Content-Type": "application/json"
+      },
+      "request_body": {
+        "batchNumber": 126,
+        "totalNFTs": 4,
+        "basePrice": 10
+      },
+      "response": {
+        "success": true,
+        "message": "NFT batch created",
+        "data": {
+          "_id": "64f8a1b2c3d4e5f6789012ab",
+          "batchNumber": 126,
+          "totalNFTs": 4,
+          "soldNFTs": 0,
+          "isActive": false,
+          "isCompleted": false,
+          "phase": "pre-launch",
+          "createdAt": "2024-01-15T10:30:00.000Z",
+          "updatedAt": "2024-01-15T10:30:00.000Z"
+        }
+      }
+    }
+  },
+  "curl_commands": {
+    "initialize_500_nfts": "curl -X POST http://localhost:5000/api/nft/initialize -H \"Authorization: Bearer ADMIN_TOKEN\" -H \"Content-Type: application/json\"",
+    "create_custom_batch": "curl -X POST http://localhost:5000/api/admin/nft-batch -H \"Authorization: Bearer ADMIN_TOKEN\" -H \"Content-Type: application/json\" -d '{\"batchNumber\": 126, \"totalNFTs\": 4, \"basePrice\": 10}'"
+  },
+  "usage_guide": {
+    "for_initial_setup": {
+      "api": "POST /api/nft/initialize",
+      "description": "Use this to create initial 500 NFTs for marketplace",
+      "creates": "500 NFTs in 125 batches (4 NFTs per batch)",
+      "price": "$10 buy price, $20 sell price for all NFTs"
+    },
+    "for_additional_batches": {
+      "api": "POST /api/admin/nft-batch",
+      "description": "Use this to create additional custom batches",
+      "creates": "Custom number of NFTs in specified batch",
+      "price": "Custom price as specified in request"
+    }
+  },
+  "marketplace_integration": {
+    "after_creation": "NFTs automatically appear in marketplace",
+    "user_access": "Users can see available NFTs via GET /api/nft/marketplace",
+    "purchase": "Users can buy NFTs via POST /api/nft/buy-prelaunch",
+    "batch_system": "Only current active batch NFTs are available for purchase"
+  }
+}

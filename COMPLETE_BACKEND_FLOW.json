@@ -1,0 +1,236 @@
+{
+  "backendFlow": {
+    "userJourney": {
+      "1_registration": {
+        "endpoint": "POST /api/auth/register",
+        "options": {
+          "basic": {
+            "amount": 10,
+            "purchaseLimit": 500,
+            "description": "Basic plan with $500 purchase limit"
+          },
+          "premium": {
+            "amount": 20,
+            "purchaseLimit": null,
+            "description": "Premium plan with unlimited purchases"
+          }
+        },
+        "mlmDistribution": {
+          "directParent": 1,
+          "level2to10": "1 each (if exists)",
+          "company": "remaining amount"
+        }
+      },
+      "2_login": {
+        "endpoint": "POST /api/auth/login",
+        "response": "JWT token + user data"
+      },
+      "3_dashboard": {
+        "endpoint": "GET /api/user/dashboard",
+        "data": ["balance", "NFTs", "team", "earnings", "transactions"]
+      },
+      "4_addBalance": {
+        "endpoint": "POST /api/admin/demo-add-balance",
+        "description": "Demo payment system for testing",
+        "body": { "amount": 100 }
+      },
+      "5_nftPurchase": {
+        "phase1_preLaunch": {
+          "endpoint": "POST /api/nft/buy-prelaunch",
+          "price": 10,
+          "limit": "2 NFTs per user",
+          "total": "500 NFTs in 125 batches",
+          "batchSize": 4
+        },
+        "phase2_trading": {
+          "endpoint": "POST /api/nft/buy-trading",
+          "price": 20,
+          "receives": "2 NFTs (1 Hold + 1 Sell)",
+          "splitValue": "10 each NFT"
+        }
+      },
+      "6_nftManagement": {
+        "viewNFTs": "GET /api/nft/my-nfts",
+        "stakeNFT": "POST /api/nft/stake",
+        "sellNFT": "DELETE /api/nft/sell/:id",
+        "sellPrice": 20,
+        "sellDistribution": {
+          "user": "40% ($8)",
+          "company": "40% ($8)",
+          "parents": "20% ($4)"
+        }
+      },
+      "7_mlmFeatures": {
+        "referralTree": "GET /api/user/mlm-tree",
+        "earnings": "GET /api/user/mlm-earnings",
+        "team": "GET /api/user/team",
+        "levels": 10
+      },
+      "8_packageUpgrade": {
+        "viewPlans": "GET /api/package/plans",
+        "upgrade": "POST /api/package/upgrade",
+        "cost": 20,
+        "benefit": "Unlimited purchases",
+        "distribution": "100% to company"
+      }
+    },
+    "adminJourney": {
+      "1_adminLogin": {
+        "endpoint": "POST /api/auth/login",
+        "adminEmail": "admin@growtradenfts.com",
+        "specialAccess": true
+      },
+      "2_systemManagement": {
+        "dashboard": "GET /api/admin/dashboard",
+        "initializeNFTs": "POST /api/nft/initialize",
+        "companyBalance": "GET /api/admin/company-balance",
+        "companyTransactions": "GET /api/admin/company-transactions"
+      },
+      "3_userManagement": {
+        "allUsers": "GET /api/admin/users",
+        "freezeUser": "PATCH /api/admin/users/:id/freeze",
+        "tradingControl": "PATCH /api/admin/users/:id/trading",
+        "withdrawalControl": "PATCH /api/admin/users/:id/withdrawal"
+      },
+      "4_nftSystemControl": {
+        "allNFTs": "GET /api/admin/nfts",
+        "createBatch": "POST /api/admin/nft-batch",
+        "unlockBatch": "PATCH /api/admin/nft-batch/:id/unlock",
+        "launchBlockchain": "POST /api/nft/launch-blockchain",
+        "mlmStats": "GET /api/admin/mlm-stats"
+      }
+    },
+    "systemPhases": {
+      "phase1_preLaunch": {
+        "description": "Admin NFT sales",
+        "totalNFTs": 500,
+        "batches": 125,
+        "nftsPerBatch": 4,
+        "price": 10,
+        "userLimit": 2,
+        "status": "Active by default"
+      },
+      "phase2_trading": {
+        "description": "User-to-user trading",
+        "trigger": "After 500 NFTs sold",
+        "price": 20,
+        "mechanism": "Hold/Sell system",
+        "distribution": "40%-40%-20%"
+      },
+      "phase3_blockchain": {
+        "description": "NFT burning for tokens",
+        "burnRatio": 40,
+        "tokenPrice": 0.25,
+        "totalSupply": 40000000
+      }
+    },
+    "moneyFlow": {
+      "registration": {
+        "basic": {
+          "amount": 10,
+          "distribution": {
+            "parents": "Up to $10 (1 each to 10 levels)",
+            "company": "Remaining amount"
+          }
+        },
+        "premium": {
+          "amount": 20,
+          "distribution": "Same as basic but higher amount"
+        }
+      },
+      "nftSales": {
+        "preLaunch": {
+          "price": 10,
+          "distribution": "100% to company"
+        },
+        "trading": {
+          "price": 20,
+          "distribution": {
+            "seller": "40% ($8)",
+            "company": "40% ($8)",
+            "parents": "20% ($4) divided equally"
+          }
+        }
+      },
+      "packageUpgrade": {
+        "price": 20,
+        "distribution": "100% to company (no MLM)"
+      }
+    },
+    "keyFeatures": {
+      "userCapabilities": [
+        "Register with referral codes",
+        "Buy/sell NFTs",
+        "Stake NFTs",
+        "View MLM earnings",
+        "Upgrade plans",
+        "Manage team",
+        "View transactions"
+      ],
+      "adminCapabilities": [
+        "Initialize NFT system",
+        "Control user permissions",
+        "Monitor company earnings",
+        "Manage system phases",
+        "View all transactions",
+        "Create NFT batches",
+        "MLM statistics"
+      ]
+    },
+    "apiEndpoints": {
+      "auth": {
+        "register": "POST /api/auth/register",
+        "login": "POST /api/auth/login",
+        "getUsers": "GET /api/auth/Getuser",
+        "deleteUser": "DELETE /api/auth/delete/:id"
+      },
+      "user": {
+        "profile": "GET /api/user/profile",
+        "dashboard": "GET /api/user/dashboard",
+        "mlmTree": "GET /api/user/mlm-tree",
+        "mlmEarnings": "GET /api/user/mlm-earnings",
+        "team": "GET /api/user/team",
+        "transactions": "GET /api/user/transactions"
+      },
+      "nft": {
+        "initialize": "POST /api/nft/initialize",
+        "status": "GET /api/nft/status",
+        "marketplace": "GET /api/nft/marketplace",
+        "buyPreLaunch": "POST /api/nft/buy-prelaunch",
+        "buyTrading": "POST /api/nft/buy-trading",
+        "sellNFT": "DELETE /api/nft/sell/:id",
+        "myNFTs": "GET /api/nft/my-nfts",
+        "stake": "POST /api/nft/stake",
+        "burn": "POST /api/nft/burn",
+        "launchBlockchain": "POST /api/nft/launch-blockchain"
+      },
+      "package": {
+        "plans": "GET /api/package/plans",
+        "upgrade": "POST /api/package/upgrade",
+        "current": "GET /api/package/current"
+      },
+      "admin": {
+        "dashboard": "GET /api/admin/dashboard",
+        "users": "GET /api/admin/users",
+        "freezeUser": "PATCH /api/admin/users/:id/freeze",
+        "tradingControl": "PATCH /api/admin/users/:id/trading",
+        "withdrawalControl": "PATCH /api/admin/users/:id/withdrawal",
+        "nfts": "GET /api/admin/nfts",
+        "createBatch": "POST /api/admin/nft-batch",
+        "unlockBatch": "PATCH /api/admin/nft-batch/:id/unlock",
+        "mlmStats": "GET /api/admin/mlm-stats",
+        "companyBalance": "GET /api/admin/company-balance",
+        "companyTransactions": "GET /api/admin/company-transactions",
+        "demoAddBalance": "POST /api/admin/demo-add-balance"
+      },
+      "wallet": {
+        "balance": "GET /api/wallet/balance",
+        "transactions": "GET /api/wallet/transactions"
+      },
+      "mlm": {
+        "stats": "GET /api/mlm/stats",
+        "earnings": "GET /api/mlm/earnings"
+      }
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "upgradeSystem": {
+    "plans": {
+      "basic": {
+        "amount": 10,
+        "purchaseLimit": 500,
+        "unlimited": false,
+        "description": "Basic plan with $500 purchase limit"
+      },
+      "premium": {
+        "amount": 20,
+        "purchaseLimit": null,
+        "unlimited": true,
+        "description": "Premium plan with unlimited purchases"
+      }
+    },
+    "upgradeProcess": {
+      "eligibility": "Only basic plan users can upgrade",
+      "cost": 20,
+      "paymentSource": "User balance",
+      "distribution": {
+        "company": 20,
+        "user": 0,
+        "parent": 0
+      }
+    },
+    "apis": {
+      "getPlans": {
+        "method": "GET",
+        "endpoint": "/api/package/plans",
+        "auth": "required",
+        "response": {
+          "plans": "object",
+          "availablePlans": "object",
+          "currentPlan": "string",
+          "canUpgrade": "boolean"
+        }
+      },
+      "upgradePlan": {
+        "method": "POST",
+        "endpoint": "/api/package/upgrade",
+        "auth": "required",
+        "response": {
+          "message": "string",
+          "newPlan": "premium",
+          "purchaseLimit": "Unlimited"
+        }
+      }
+    }
+  },
+  "phaseSystem": {
+    "phases": {
+      "preLaunch": {
+        "name": "pre-launch",
+        "totalTokens": 500,
+        "pricePerToken": 10,
+        "maxPerUser": 2,
+        "isActive": true,
+        "description": "Initial token sale phase"
+      },
+      "trading": {
+        "name": "trading",
+        "tradingPrice": 20,
+        "buyOneGetOneFree": true,
+        "minStakeRequired": 1,
+        "maxProfitPercent": 40,
+        "isActive": false,
+        "description": "Trading and staking phase"
+      },
+      "blockchain": {
+        "name": "blockchain",
+        "burnRatio": 40,
+        "blockchainPrice": 0.25,
+        "totalSupply": 40000000,
+        "isLaunched": false,
+        "description": "Token burning for blockchain tokens"
+      }
+    },
+    "phaseTransitions": {
+      "preLaunchToTrading": "Manual admin control",
+      "tradingToBlockchain": "Manual admin control",
+      "requirements": "Admin authorization required"
+    },
+    "apis": {
+      "initializeSystem": {
+        "method": "POST",
+        "endpoint": "/api/gtn/initialize",
+        "auth": "required",
+        "action": "Creates 500 GTN tokens",
+        "response": {
+          "message": "string",
+          "system": "object",
+          "totalTokens": 500
+        }
+      },
+      "getStatus": {
+        "method": "GET",
+        "endpoint": "/api/gtn/status",
+        "auth": "required",
+        "response": {
+          "currentPhase": "string",
+          "preLaunch": "object",
+          "trading": "object",
+          "blockchain": "object"
+        }
+      },
+      "launchBlockchain": {
+        "method": "POST",
+        "endpoint": "/api/gtn/launch-blockchain",
+        "auth": "required",
+        "action": "Changes phase to blockchain",
+        "response": {
+          "message": "string",
+          "system": "object"
+        }
+      }
+    }
+  },
+  "tokenOperations": {
+    "buyPreLaunch": {
+      "method": "POST",
+      "endpoint": "/api/gtn/buy-prelaunch",
+      "auth": "required",
+      "phase": "pre-launch",
+      "price": 10,
+      "response": {
+        "message": "string",
+        "token": "object"
+      }
+    },
+    "stakeToken": {
+      "method": "POST",
+      "endpoint": "/api/gtn/stake",
+      "auth": "required",
+      "body": {
+        "tokenId": "string"
+      },
+      "response": {
+        "message": "string",
+        "token": "object"
+      }
+    },
+    "burnToken": {
+      "method": "POST",
+      "endpoint": "/api/gtn/burn",
+      "auth": "required",
+      "body": {
+        "tokenId": "string"
+      },
+      "response": {
+        "message": "string",
+        "token": "object"
+      }
+    },
+    "getMyTokens": {
+      "method": "GET",
+      "endpoint": "/api/gtn/my-tokens",
+      "auth": "required",
+      "response": {
+        "tokens": "array",
+        "stats": {
+          "total": "number",
+          "staked": "number",
+          "available": "number",
+          "burned": "number",
+          "totalValue": "number"
+        }
+      }
+    }
+  },
+  "businessFlow": {
+    "adminProcess": {
+      "step1": "Admin calls /api/gtn/initialize",
+      "step2": "500 GTN tokens created automatically",
+      "step3": "Tokens available in marketplace",
+      "step4": "Admin can change phases as needed"
+    },
+    "userProcess": {
+      "step1": "User registers with basic/premium plan",
+      "step2": "User can upgrade plan if needed",
+      "step3": "User buys GTN tokens from marketplace",
+      "step4": "User can stake/burn tokens based on phase"
+    },
+    "revenueModel": {
+      "tokenSales": "500 tokens × $10 = $5000 potential",
+      "upgrades": "$20 per upgrade to company",
+      "distribution": "No MLM on GTN tokens, direct company revenue"
+    }
+  },
+  "systemStates": {
+    "tokenStates": [
+      "available",
+      "sold", 
+      "staked",
+      "burned"
+    ],
+    "phaseStates": [
+      "pre-launch",
+      "trading", 
+      "blockchain"
+    ],
+    "userStates": [
+      "basic",
+      "premium"
+    ]
+  }
+}

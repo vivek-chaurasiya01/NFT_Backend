@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "NFT MLM Backend Testing",
+    "description": "Complete API testing for frontend integration"
+  },
+  "baseURL": "http://localhost:5000",
+  "tests": [
+    {
+      "name": "1. Server Health Check",
+      "method": "GET",
+      "url": "/test",
+      "expected": {
+        "status": 200,
+        "response": {"message": "Server is working!"}
+      }
+    },
+    {
+      "name": "2. User Registration (Basic Plan)",
+      "method": "POST",
+      "url": "/api/auth/register",
+      "body": {
+        "name": "Test User",
+        "email": "test@example.com",
+        "mobile": "9876543210",
+        "password": "123456",
+        "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+        "planType": "basic",
+        "referralCode": ""
+      },
+      "expected": {
+        "status": 201,
+        "response": {
+          "message": "User registered successfully",
+          "token": "jwt_token_here",
+          "user": {
+            "currentPlan": "basic",
+            "purchaseLimit": 500,
+            "registrationAmount": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "3. User Login",
+      "method": "POST",
+      "url": "/api/auth/login",
+      "body": {
+        "email": "test@example.com",
+        "password": "123456"
+      },
+      "expected": {
+        "status": 200,
+        "response": {
+          "message": "Login successful",
+          "token": "jwt_token_here"
+        }
+      }
+    },
+    {
+      "name": "4. Initialize NFT System",
+      "method": "POST",
+      "url": "/api/nft/initialize",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "expected": {
+        "status": 200,
+        "response": {
+          "message": "NFT System initialized successfully",
+          "totalNFTs": 500,
+          "totalBatches": 125
+        }
+      }
+    },
+    {
+      "name": "5. Get NFT Marketplace",
+      "method": "GET",
+      "url": "/api/nft/marketplace",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "expected": {
+        "status": 200,
+        "response": {
+          "nfts": [],
+          "currentBatch": 1,
+          "phase": "pre-launch"
+        }
+      }
+    },
+    {
+      "name": "6. Buy Pre-Launch NFT",
+      "method": "POST",
+      "url": "/api/nft/buy-prelaunch",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "expected": {
+        "status": 200,
+        "response": {
+          "message": "NFT purchased successfully",
+          "batchProgress": "1/4"
+        }
+      }
+    },
+    {
+      "name": "7. Get My NFTs",
+      "method": "GET",
+      "url": "/api/nft/my-nfts",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "expected": {
+        "status": 200,
+        "response": {
+          "nfts": [],
+          "stats": {
+            "total": 0,
+            "holding": 0,
+            "totalProfit": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "8. Get MLM Hierarchy",
+      "method": "GET",
+      "url": "/api/mlm/hierarchy",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN_HERE"
+      },
+      "expected": {
+        "status": 200,
+        "response": {
+          "success": true,
+          "data": {
+            "hierarchy": [],
+            "stats": {
+              "totalUsers": 0,
+              "activeUsers": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "curlCommands": [
+    "# 1. Test Server",
+    "curl http://localhost:5000/test",
+    "",
+    "# 2. Register User",
+    "curl -X POST http://localhost:5000/api/auth/register \\",
+    "  -H \"Content-Type: application/json\" \\",
+    "  -d '{\"name\":\"Test User\",\"email\":\"test@example.com\",\"mobile\":\"9876543210\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\",\"planType\":\"basic\"}'",
+    "",
+    "# 3. Login User",
+    "curl -X POST http://localhost:5000/api/auth/login \\",
+    "  -H \"Content-Type: application/json\" \\",
+    "  -d '{\"email\":\"test@example.com\",\"password\":\"123456\"}'",
+    "",
+    "# 4. Get Marketplace (Replace TOKEN)",
+    "curl -X GET http://localhost:5000/api/nft/marketplace \\",
+    "  -H \"Authorization: Bearer YOUR_TOKEN_HERE\"",
+    "",
+    "# 5. Get MLM Hierarchy (Replace TOKEN)",
+    "curl -X GET http://localhost:5000/api/mlm/hierarchy \\",
+    "  -H \"Authorization: Bearer YOUR_TOKEN_HERE\""
+  ],
+  "frontendIntegration": {
+    "axios_examples": {
+      "baseURL": "http://localhost:5000",
+      "register": {
+        "method": "POST",
+        "url": "/api/auth/register",
+        "data": {
+          "name": "string",
+          "email": "string",
+          "mobile": "string", 
+          "password": "string",
+          "walletAddress": "string",
+          "planType": "basic|premium",
+          "referralCode": "optional"
+        }
+      },
+      "login": {
+        "method": "POST",
+        "url": "/api/auth/login",
+        "data": {
+          "email": "string",
+          "password": "string"
+        }
+      },
+      "marketplace": {
+        "method": "GET",
+        "url": "/api/nft/marketplace",
+        "headers": {
+          "Authorization": "Bearer token"
+        }
+      }
+    }
+  },
+  "testingSteps": [
+    "1. Start backend server: npm start",
+    "2. Test server health: GET /test",
+    "3. Register new user with valid data",
+    "4. Login with registered credentials",
+    "5. Save JWT token for authenticated requests",
+    "6. Initialize NFT system (if needed)",
+    "7. Test marketplace API",
+    "8. Test NFT purchase flow",
+    "9. Test MLM hierarchy API",
+    "10. Verify all responses match expected format"
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "MLM_HIERARCHY_APIs_COMPLETE": {
+    "base_url": "http://localhost:5000",
+    "description": "Complete MLM APIs with real responses from your database",
+    
+    "apis": [
+      {
+        "name": "MLM Test Route",
+        "method": "GET",
+        "endpoint": "/api/mlm/test",
+        "description": "Test करने के लिए कि MLM routes काम कर रहे हैं या नहीं",
+        "curl": "curl -X GET http://localhost:5000/api/mlm/test",
+        "real_response": {
+          "message": "MLM routes working!"
+        }
+      },
+      
+      {
+        "name": "Get All Users Hierarchy",
+        "method": "GET", 
+        "endpoint": "/api/mlm/hierarchy",
+        "description": "सभी users की complete parent-child hierarchy निकालता है",
+        "curl": "curl -X GET http://localhost:5000/api/mlm/hierarchy",
+        "real_response": {
+          "success": true,
+          "data": {
+            "hierarchy": [
+              {
+                "id": "696cc2098a2b731942903484",
+                "name": "Test Admin",
+                "email": "admin@test.com",
+                "referralCode": "NEQS83",
+                "isActive": true,
+                "balance": 24,
+                "totalEarnings": 1,
+                "joinedDate": "2026-01-18T11:20:41.287Z",
+                "parent": null,
+                "children": [
+                  {
+                    "name": "User 1",
+                    "email": "user1@test.com",
+                    "referralCode": "4ASOMU",
+                    "isActive": true
+                  }
+                ],
+                "hasParent": false,
+                "childrenCount": 1,
+                "isRootUser": true
+              },
+              {
+                "id": "696cc2188a2b73194290348c",
+                "name": "User 1",
+                "email": "user1@test.com",
+                "referralCode": "4ASOMU",
+                "isActive": true,
+                "balance": 45,
+                "totalEarnings": 0,
+                "joinedDate": "2026-01-18T11:20:56.740Z",
+                "parent": {
+                  "name": "Test Admin",
+                  "email": "admin@test.com",
+                  "referralCode": "NEQS83"
+                },
+                "children": [],
+                "hasParent": true,
+                "childrenCount": 0,
+                "isRootUser": false
+              },
+              {
+                "id": "696cc55f427e2fda31c9f0f0",
+                "name": "vivek",
+                "email": "chaura333siyavivek657@gmail",
+                "referralCode": "XRVB4L",
+                "isActive": true,
+                "balance": 0,
+                "totalEarnings": 0,
+                "joinedDate": "2026-01-18T11:34:55.852Z",
+                "parent": null,
+                "children": [],
+                "hasParent": false,
+                "childrenCount": 0,
+                "isRootUser": true
+              },
+              {
+                "id": "696cc6e5427e2fda31c9f16f",
+                "name": "vivek",
+                "email": "chau333rasiyavivek657@gmail",
+                "referralCode": "XUQY6F",
+                "isActive": true,
+                "balance": 1,
+                "totalEarnings": 1,
+                "joinedDate": "2026-01-18T11:41:25.861Z",
+                "parent": null,
+                "children": [
+                  {
+                    "name": "vivek",
+                    "email": "chaurasiyavsssivek657@gmail",
+                    "referralCode": "P6FVIE",
+                    "isActive": true
+                  }
+                ],
+                "hasParent": false,
+                "childrenCount": 1,
+                "isRootUser": true
+              },
+              {
+                "id": "696cc792427e2fda31c9f1bf",
+                "name": "vivek",
+                "email": "chaurasiyavsssivek657@gmail",
+                "referralCode": "P6FVIE",
+                "isActive": true,
+                "balance": 10,
+                "totalEarnings": 0,
+                "joinedDate": "2026-01-18T11:44:18.828Z",
+                "parent": {
+                  "name": "vivek",
+                  "email": "chau333rasiyavivek657@gmail",
+                  "referralCode": "XUQY6F"
+                },
+                "children": [],
+                "hasParent": true,
+                "childrenCount": 0,
+                "isRootUser": false
+              }
+            ],
+            "stats": {
+              "totalUsers": 5,
+              "activeUsers": 5,
+              "rootUsers": 3,
+              "usersWithChildren": 2
+            }
+          }
+        }
+      },
+      
+      {
+        "name": "Get Root Users Only",
+        "method": "GET",
+        "endpoint": "/api/mlm/root-users", 
+        "description": "सिर्फ वो users जिनके कोई parents नहीं हैं",
+        "curl": "curl -X GET http://localhost:5000/api/mlm/root-users",
+        "real_response": {
+          "success": true,
+          "data": {
+            "rootUsers": [
+              {
+                "_id": "696cc2098a2b731942903484",
+                "name": "Test Admin",
+                "email": "admin@test.com",
+                "referralCode": "NEQS83",
+                "isActive": true,
+                "createdAt": "2026-01-18T11:20:41.287Z"
+              },
+              {
+                "_id": "696cc55f427e2fda31c9f0f0",
+                "name": "vivek",
+                "email": "chaura333siyavivek657@gmail",
+                "referralCode": "XRVB4L",
+                "isActive": true,
+                "createdAt": "2026-01-18T11:34:55.852Z"
+              },
+              {
+                "_id": "696cc6e5427e2fda31c9f16f",
+                "name": "vivek",
+                "email": "chau333rasiyavivek657@gmail",
+                "referralCode": "XUQY6F",
+                "isActive": true,
+                "createdAt": "2026-01-18T11:41:25.861Z"
+              }
+            ],
+            "count": 3
+          }
+        }
+      },
+      
+      {
+        "name": "Get User Complete Tree",
+        "method": "GET",
+        "endpoint": "/api/mlm/user-tree/:userId",
+        "description": "किसी specific user के सभी parents और children निकालता है",
+        "curl": "curl -X GET http://localhost:5000/api/mlm/user-tree/696cc2098a2b731942903484",
+        "real_response": {
+          "success": true,
+          "data": {
+            "user": {
+              "name": "Test Admin",
+              "email": "admin@test.com",
+              "referralCode": "NEQS83",
+              "isActive": true
+            },
+            "upline": [],
+            "downline": [
+              {
+                "level": 1,
+                "name": "User 1",
+                "email": "user1@test.com",
+                "referralCode": "4ASOMU",
+                "isActive": true,
+                "children": []
+              }
+            ],
+            "stats": {
+              "parentCount": 0,
+              "directChildren": 1,
+              "totalDownline": 1
+            }
+          }
+        }
+      }
+    ],
+    
+    "additional_useful_apis": [
+      {
+        "name": "Server Test",
+        "method": "GET",
+        "endpoint": "/test",
+        "curl": "curl -X GET http://localhost:5000/test",
+        "response": {
+          "message": "Server is working!"
+        }
+      },
+      
+      {
+        "name": "SuperAdmin Complete MLM Tree",
+        "method": "GET", 
+        "endpoint": "/api/SuperAdmin/complete-mlm-tree",
+        "description": "SuperAdmin के लिए complete MLM tree",
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/complete-mlm-tree"
+      },
+      
+      {
+        "name": "User Dashboard Stats",
+        "method": "GET",
+        "endpoint": "/api/user/dashboard",
+        "description": "User के dashboard stats",
+        "curl": "curl -X GET http://localhost:5000/api/user/dashboard",
+        "auth_required": true,
+        "note": "JWT token required in Authorization header"
+      }
+    ],
+    
+    "data_analysis": {
+      "current_database_stats": {
+        "total_users": 5,
+        "active_users": 5,
+        "root_users": 3,
+        "users_with_children": 2,
+        "mlm_relationships": [
+          {
+            "parent": "Test Admin (NEQS83)",
+            "child": "User 1 (4ASOMU)"
+          },
+          {
+            "parent": "vivek (XUQY6F)", 
+            "child": "vivek (P6FVIE)"
+          }
+        ]
+      },
+      
+      "user_balances": [
+        {
+          "name": "Test Admin",
+          "balance": 24,
+          "earnings": 1
+        },
+        {
+          "name": "User 1", 
+          "balance": 45,
+          "earnings": 0
+        },
+        {
+          "name": "vivek (XRVB4L)",
+          "balance": 0,
+          "earnings": 0
+        },
+        {
+          "name": "vivek (XUQY6F)",
+          "balance": 1,
+          "earnings": 1
+        },
+        {
+          "name": "vivek (P6FVIE)",
+          "balance": 10,
+          "earnings": 0
+        }
+      ]
+    },
+    
+    "javascript_usage": {
+      "fetch_all_hierarchy": `
+// सभी users की hierarchy
+fetch('http://localhost:5000/api/mlm/hierarchy')
+  .then(response => response.json())
+  .then(data => {
+    console.log('Total Users:', data.data.stats.totalUsers);
+    console.log('Root Users:', data.data.stats.rootUsers);
+    
+    data.data.hierarchy.forEach(user => {
+      console.log(\`\${user.name}: \${user.childrenCount} children\`);
+    });
+  });`,
+      
+      "fetch_root_users": `
+// Root users only
+fetch('http://localhost:5000/api/mlm/root-users')
+  .then(response => response.json())
+  .then(data => {
+    console.log('Root Users Count:', data.data.count);
+    data.data.rootUsers.forEach(user => {
+      console.log(\`Root: \${user.name} (\${user.referralCode})\`);
+    });
+  });`,
+      
+      "fetch_user_tree": `
+// Specific user tree
+const userId = '696cc2098a2b731942903484';
+fetch(\`http://localhost:5000/api/mlm/user-tree/\${userId}\`)
+  .then(response => response.json())
+  .then(data => {
+    console.log('User:', data.data.user.name);
+    console.log('Parents:', data.data.stats.parentCount);
+    console.log('Children:', data.data.stats.directChildren);
+  });`
+    },
+    
+    "postman_collection": {
+      "collection_name": "MLM Hierarchy APIs",
+      "variables": {
+        "base_url": "http://localhost:5000",
+        "test_user_id": "696cc2098a2b731942903484"
+      },
+      "requests": [
+        {
+          "name": "Test MLM Routes",
+          "method": "GET",
+          "url": "{{base_url}}/api/mlm/test"
+        },
+        {
+          "name": "Get All Hierarchy", 
+          "method": "GET",
+          "url": "{{base_url}}/api/mlm/hierarchy"
+        },
+        {
+          "name": "Get Root Users",
+          "method": "GET", 
+          "url": "{{base_url}}/api/mlm/root-users"
+        },
+        {
+          "name": "Get User Tree",
+          "method": "GET",
+          "url": "{{base_url}}/api/mlm/user-tree/{{test_user_id}}"
+        }
+      ]
+    },
+    
+    "use_cases": [
+      "Admin dashboard में MLM network visualization",
+      "User referral tracking और commission calculation", 
+      "Parent-child relationship analysis",
+      "Root users identification for special privileges",
+      "Team building और recruitment monitoring",
+      "MLM level-wise earning distribution",
+      "Network growth analytics और reporting"
+    ]
+  }
+}

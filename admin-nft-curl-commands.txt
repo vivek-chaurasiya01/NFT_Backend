@@ -1,0 +1,82 @@
+# 🔥 Admin NFT APIs - CURL Commands
+
+# ========== STEP 1: Initialize NFT System (500 NFTs) ==========
+curl -X POST http://localhost:5000/api/nft/initialize \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
+  -H "Content-Type: application/json"
+
+# ========== STEP 2: Create New NFT Batch ==========
+curl -X POST http://localhost:5000/api/admin/nft-batch \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "batchNumber": 126,
+    "totalNFTs": 4,
+    "basePrice": 10
+  }'
+
+# ========== STEP 3: Unlock NFT Batch ==========
+curl -X PATCH http://localhost:5000/api/admin/nft-batch/BATCH_ID/unlock \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN" \
+  -H "Content-Type: application/json"
+
+# ========== STEP 4: Get All NFTs ==========
+curl -X GET http://localhost:5000/api/admin/nfts \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# ========== STEP 5: Get NFT System Status ==========
+curl -X GET http://localhost:5000/api/nft/status \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# ========== STEP 6: Get NFT Marketplace ==========
+curl -X GET http://localhost:5000/api/nft/marketplace \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# ========== ADMIN LOGIN (Get Token First) ==========
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@growtradenfts.com",
+    "password": "admin123"
+  }'
+
+# ========== SUPER ADMIN LOGIN (Alternative) ==========
+curl -X POST http://localhost:5000/api/SuperAdmin/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@test.com",
+    "password": "admin123"
+  }'
+
+# ========== ADDITIONAL ADMIN CONTROLS ==========
+
+# Get Admin Dashboard
+curl -X GET http://localhost:5000/api/admin/dashboard \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# Get Company Balance
+curl -X GET http://localhost:5000/api/admin/company-balance \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# Get Company Transactions
+curl -X GET http://localhost:5000/api/admin/company-transactions \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# View User NFTs (Admin)
+curl -X GET http://localhost:5000/api/admin/user/USER_ID/nfts \
+  -H "Authorization: Bearer YOUR_ADMIN_TOKEN"
+
+# ========== TESTING SEQUENCE ==========
+
+# 1. Login as Admin
+# 2. Initialize NFT System (creates 500 NFTs)
+# 3. Create additional batches if needed
+# 4. Unlock batches for user purchase
+# 5. Monitor NFT sales and user activity
+
+# ========== NOTES ==========
+# - Replace YOUR_ADMIN_TOKEN with actual JWT token
+# - Replace BATCH_ID with actual batch ID from response
+# - Replace USER_ID with actual user ID
+# - Admin email: admin@growtradenfts.com
+# - All 500 NFTs have buyPrice: $10, sellPrice: $20

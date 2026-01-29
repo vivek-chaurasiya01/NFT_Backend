@@ -1,0 +1,307 @@
+{
+  "nft_sell_process_documentation": {
+    "title": "NFT Sell Process - Complete JSON Documentation",
+    "description": "Detailed documentation of NFT sell process including request, response, business logic, and financial calculations",
+    
+    "api_endpoint": {
+      "method": "POST",
+      "url": "/api/nft/sell/{nftId}",
+      "authentication": "Bearer Token (User)",
+      "description": "Sell user's owned NFT with automatic profit distribution and new NFT generation"
+    },
+
+    "request_details": {
+      "path_parameter": {
+        "nftId": {
+          "type": "string",
+          "required": true,
+          "description": "Unique NFT ID to sell",
+          "example": "ADMIN_BATCH_3_1_1769070472452"
+        }
+      },
+      "headers": {
+        "Authorization": "Bearer {user_token}",
+        "Content-Type": "application/json"
+      },
+      "body": "No request body required - NFT ID in URL path"
+    },
+
+    "validation_rules": {
+      "user_validations": [
+        "User must be authenticated",
+        "User must own the NFT",
+        "User trading must be enabled (canTrade: true)",
+        "User account must not be frozen"
+      ],
+      "nft_validations": [
+        "NFT must exist in database",
+        "NFT status must be 'hold'",
+        "NFT must belong to requesting user",
+        "User must have more than 1 NFT (cannot sell last NFT)"
+      ]
+    },
+
+    "business_logic": {
+      "sell_price_calculation": {
+        "formula": "sell_price = buy_price * 2",
+        "example": {
+          "buy_price": 15,
+          "sell_price": 30,
+          "calculation": "15 * 2 = 30"
+        }
+      },
+      "profit_distribution": {
+        "user_share": {
+          "percentage": "40%",
+          "calculation": "sell_price * 0.4",
+          "example": "30 * 0.4 = 12"
+        },
+        "company_share": {
+          "percentage": "40%", 
+          "calculation": "sell_price * 0.4",
+          "example": "30 * 0.4 = 12"
+        },
+        "parent_share": {
+          "percentage": "20%",
+          "calculation": "sell_price * 0.2", 
+          "example": "30 * 0.2 = 6",
+          "condition": "Only if user has active parent"
+        }
+      },
+      "new_nft_generation": {
+        "count": 2,
+        "price_each": "sell_price / 2",
+        "example": "30 / 2 = 15 each",
+        "nft_1": {
+          "status": "locked",
+          "isLocked": true,
+          "description": "User owns but cannot sell immediately"
+        },
+        "nft_2": {
+          "status": "listed", 
+          "isLocked": false,
+          "description": "Available in marketplace for others to buy"
+        }
+      }
+    },
+
+    "response_success": {
+      "status_code": 200,
+      "response_body": {
+        "message": "NFT sold successfully",
+        "soldPrice": 30,
+        "userShare": 12,
+        "companyShare": 12,
+        "parentShare": 6,
+        "profit": -3,
+        "newNFTs": [
+          {
+            "userId": "6971bfcc3313b8639b615caf",
+            "nftId": "NFT_1769068358977_1_6971bfcc3313b8639b615caf",
+            "batchId": 13,
+            "buyPrice": 15,
+            "sellPrice": 30,
+            "status": "locked",
+            "isLocked": true,
+            "profit": 0,
+            "generation": 2,
+            "_id": "6971d7464be43d3de26102cd",
+            "buyDate": "2026-01-22T07:52:38.978Z",
+            "createdAt": "2026-01-22T07:52:38.978Z",
+            "updatedAt": "2026-01-22T07:52:38.978Z"
+          },
+          {
+            "userId": "6971bfcc3313b8639b615caf",
+            "nftId": "NFT_1769068358977_2_6971bfcc3313b8639b615caf",
+            "batchId": 13,
+            "buyPrice": 15,
+            "sellPrice": 30,
+            "status": "listed",
+            "isLocked": false,
+            "profit": 0,
+            "generation": 2,
+            "_id": "6971d7464be43d3de26102ce",
+            "buyDate": "2026-01-22T07:52:38.978Z",
+            "createdAt": "2026-01-22T07:52:39.071Z",
+            "updatedAt": "2026-01-22T07:52:39.071Z"
+          }
+        ],
+        "newBalance": 34
+      }
+    },
+
+    "database_changes": {
+      "original_nft": {
+        "before": {
+          "status": "hold",
+          "sellDate": null,
+          "profit": 0
+        },
+        "after": {
+          "status": "sold",
+          "sellDate": "2026-01-22T07:52:38.349Z",
+          "profit": -3
+        }
+      },
+      "user_balance": {
+        "before": 18,
+        "after": 34,
+        "change": "+16 (user share)"
+      },
+      "user_stats": {
+        "totalEarnings": "Increased by profit amount",
+        "dailyInvestment": "No change",
+        "totalInvestment": "No change"
+      },
+      "new_nfts_created": {
+        "count": 2,
+        "total_value": 30,
+        "marketplace_impact": "1 NFT added to marketplace"
+      }
+    },
+
+    "transaction_records_created": [
+      {
+        "type": "nft_sale",
+        "userId": "6971bfcc3313b8639b615caf",
+        "amount": 12,
+        "status": "completed",
+        "description": "NFT sold - User share (40%): $12 from total $30"
+      },
+      {
+        "type": "company_earning",
+        "userId": "6971bfcc3313b8639b615caf", 
+        "amount": 12,
+        "status": "completed",
+        "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+        "description": "NFT sale - Company share (40%): $12 from total $30"
+      },
+      {
+        "type": "nft_parent_bonus",
+        "userId": "parent_user_id",
+        "amount": 6,
+        "status": "completed", 
+        "description": "NFT sale parent bonus (20%): $6 from User's sale of $30"
+      }
+    ],
+
+    "financial_example": {
+      "scenario": "User bought NFT for $15, selling for $30",
+      "user_financial_flow": {
+        "initial_investment": -15,
+        "sale_profit": 12,
+        "net_result": -3,
+        "additional_assets": "2 new NFTs worth $30 total"
+      },
+      "company_earnings": {
+        "from_original_sale": 15,
+        "from_resale": 12,
+        "total_company_profit": 27
+      },
+      "parent_earnings": {
+        "bonus_amount": 6,
+        "condition": "If user has active parent"
+      }
+    },
+
+    "error_responses": {
+      "nft_not_found": {
+        "status": 404,
+        "message": "NFT not found or cannot be sold"
+      },
+      "cannot_sell_last_nft": {
+        "status": 400,
+        "message": "Cannot sell last NFT. Purchase another first."
+      },
+      "trading_disabled": {
+        "status": 400,
+        "message": "Trading disabled by admin"
+      },
+      "unauthorized": {
+        "status": 401,
+        "message": "Invalid or expired token"
+      },
+      "server_error": {
+        "status": 500,
+        "message": "Server error",
+        "error": "Detailed error message"
+      }
+    },
+
+    "curl_examples": {
+      "basic_sell": {
+        "command": "curl -X POST http://localhost:5000/api/nft/sell/ADMIN_BATCH_3_1_1769070472452 -H \"Authorization: Bearer {user_token}\"",
+        "description": "Sell specific NFT"
+      },
+      "with_debug": {
+        "command": "curl -X POST http://localhost:5000/api/nft/sell/ADMIN_BATCH_3_1_1769070472452 -H \"Authorization: Bearer {user_token}\" -v",
+        "description": "Sell NFT with verbose output"
+      }
+    },
+
+    "frontend_integration": {
+      "javascript_example": {
+        "function": "sellNFT",
+        "code": "const sellNFT = async (nftId) => {\n  try {\n    const token = localStorage.getItem('token');\n    const response = await axios.post(\n      `/api/nft/sell/${nftId}`,\n      {},\n      { headers: { 'Authorization': `Bearer ${token}` } }\n    );\n    \n    console.log('NFT sold:', response.data);\n    // Update UI with new balance and NFTs\n    updateBalance(response.data.newBalance);\n    addNewNFTs(response.data.newNFTs);\n    \n  } catch (error) {\n    console.error('Sell error:', error.response?.data);\n  }\n};"
+      },
+      "react_component_example": {
+        "component": "NFTCard",
+        "sell_button": "<button onClick={() => sellNFT(nft.nftId)}>Sell for ${nft.sellPrice}</button>"
+      }
+    },
+
+    "system_flow": {
+      "step_by_step": [
+        "1. User clicks 'Sell NFT' button",
+        "2. Frontend sends POST request to /api/nft/sell/{nftId}",
+        "3. Backend validates user and NFT ownership",
+        "4. System calculates sell price (2x buy price)",
+        "5. Money distributed: 40% user, 40% company, 20% parent",
+        "6. Original NFT marked as 'sold'",
+        "7. 2 new NFTs created (1 locked, 1 listed)",
+        "8. User balance updated with profit",
+        "9. Transaction records created",
+        "10. Response sent with updated data",
+        "11. Frontend updates UI with new balance and NFTs"
+      ]
+    },
+
+    "key_benefits": {
+      "for_users": [
+        "Instant liquidity - no waiting for buyers",
+        "Guaranteed profit - 2x return on investment",
+        "Asset multiplication - get 2 NFTs from 1 sale",
+        "No market risk - fixed pricing"
+      ],
+      "for_system": [
+        "Continuous NFT generation",
+        "Steady revenue stream",
+        "User engagement through profit sharing",
+        "Scalable business model"
+      ]
+    },
+
+    "testing_scenarios": {
+      "successful_sell": {
+        "preconditions": [
+          "User owns NFT with status 'hold'",
+          "User has more than 1 NFT",
+          "User trading is enabled"
+        ],
+        "expected_result": "NFT sold, profit distributed, 2 new NFTs created"
+      },
+      "last_nft_sell": {
+        "preconditions": [
+          "User owns only 1 NFT"
+        ],
+        "expected_result": "Error: Cannot sell last NFT"
+      },
+      "unauthorized_sell": {
+        "preconditions": [
+          "Invalid or expired token"
+        ],
+        "expected_result": "Error: Unauthorized"
+      }
+    }
+  }
+}

@@ -1,0 +1,1038 @@
+{
+  "info": {
+    "name": "NFT MLM Backend - Complete API Collection",
+    "description": "Complete API collection for NFT MLM system - Starting se End tak sabhi APIs",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🚀 1. SERVER HEALTH CHECK",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/test",
+          "host": ["{{baseUrl}}"],
+          "path": ["test"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "👤 USER AUTHENTICATION",
+      "item": [
+        {
+          "name": "📝 2. User Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"mobile\": \"1234567890\",\n  \"password\": \"password123\",\n  \"walletAddress\": \"0x1234567890123456789012345678901234567890\",\n  \"planType\": \"basic\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📝 3. User Registration with Referral",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Child User\",\n  \"email\": \"child@example.com\",\n  \"mobile\": \"9999999999\",\n  \"password\": \"password123\",\n  \"walletAddress\": \"0x1234567890123456789012345678901234567899\",\n  \"referralCode\": \"PARENT_CODE\",\n  \"planType\": \"basic\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔐 4. User Login (Before Activation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔐 5. User Login (After Activation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📋 6. Get All Users (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/Getuser",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "Getuser"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "💰 WALLET SYSTEM",
+      "item": [
+        {
+          "name": "✅ 7. Wallet Activation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"txHash\": \"0xtest123\",\n  \"walletAddress\": \"0x1234567890123456789012345678901234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/wallet/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wallet", "activate"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💵 8. Check Wallet Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallet/balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wallet", "balance"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💸 9. Withdraw Funds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50,\n  \"walletAddress\": \"0x1234567890123456789012345678901234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/wallet/withdraw",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "wallet", "withdraw"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👤 USER DASHBOARD",
+      "item": [
+        {
+          "name": "📊 10. User Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "dashboard"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "👤 11. User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📈 12. User Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "transactions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🌳 13. MLM Tree",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/mlm-tree",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "mlm-tree"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💰 14. MLM Earnings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/mlm-earnings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "mlm-earnings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "👥 15. User Team",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/team",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "team"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🎨 NFT SYSTEM",
+      "item": [
+        {
+          "name": "🚀 16. Initialize NFT System",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/initialize",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "initialize"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📊 17. NFT System Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🛒 18. NFT Marketplace",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/marketplace",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "marketplace"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💎 19. Buy Pre-Launch NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/buy-prelaunch",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "buy-prelaunch"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔄 20. Buy Trading NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/buy-trading",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "buy-trading"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💰 21. Sell NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/sell/NFT_ID_HERE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "sell", "NFT_ID_HERE"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🎨 22. My NFTs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/my-nfts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "my-nfts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔒 23. Stake NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nftId\": \"NFT_ID_HERE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/stake",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "stake"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔥 24. Burn NFT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nftId\": \"NFT_ID_HERE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/nft/burn",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nft", "burn"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📦 PACKAGE SYSTEM",
+      "item": [
+        {
+          "name": "📋 25. Package Plans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/package/plans",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "package", "plans"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "⬆️ 26. Upgrade Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/package/upgrade",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "package", "upgrade"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📦 27. Current Package",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/package/current",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "package", "current"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🌳 MLM SYSTEM",
+      "item": [
+        {
+          "name": "🏗️ 28. MLM Hierarchy",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mlm/hierarchy",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mlm", "hierarchy"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "👤 29. User Complete Tree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mlm/user/USER_ID/tree",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mlm", "user", "USER_ID", "tree"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📊 30. User Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mlm/user/USER_ID/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mlm", "user", "USER_ID", "stats"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🌱 31. Root Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/mlm/root-users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "mlm", "root-users"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👑 SUPER ADMIN",
+      "item": [
+        {
+          "name": "📝 32. Super Admin Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Super Admin\",\n  \"email\": \"admin@test.com\",\n  \"mobile\": \"9876543210\",\n  \"cryptoWalletAddress\": \"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🔐 33. Super Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@test.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💰 34. Company Transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/company-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "company-transactions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💵 35. Company Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/company-balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "company-balance"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📊 36. All Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/all-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "all-transactions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📈 37. Transaction Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/transaction-stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "transaction-stats"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💰 38. MLM Distribution Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/mlm-summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "mlm-summary"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📋 39. Detailed Company Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/detailed-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "detailed-transactions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🌳 40. Complete MLM Tree",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/SuperAdmin/complete-mlm-tree",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "SuperAdmin", "complete-mlm-tree"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🛡️ ADMIN PANEL",
+      "item": [
+        {
+          "name": "📊 41. Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "dashboard"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "👥 42. All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💰 43. Company Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/company-balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "company-balance"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📈 44. Company Transactions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/company-transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "company-transactions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "💵 45. Demo Add Balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/demo-add-balance",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "demo-add-balance"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "👤 46. View User Dashboard (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/user/USER_ID/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "user", "USER_ID", "dashboard"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🎨 47. View User NFTs (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/user/USER_ID/nfts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "user", "USER_ID", "nfts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📈 48. View User Transactions (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/user/USER_ID/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "user", "USER_ID", "transactions"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📞 CONTACT SYSTEM",
+      "item": [
+        {
+          "name": "📝 49. Create Contact",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Contact Test\",\n  \"email\": \"contact@test.com\",\n  \"phone\": \"1234567890\",\n  \"description\": \"Test contact message\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "📋 50. Get All Contacts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "👁️ 51. Get Contact by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/CONTACT_ID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "CONTACT_ID"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "✏️ 52. Update Contact",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Contact\",\n  \"email\": \"updated@test.com\",\n  \"phone\": \"9876543210\",\n  \"description\": \"Updated contact message\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/CONTACT_ID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "CONTACT_ID"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "🗑️ 53. Delete Contact",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contacts/CONTACT_ID",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "contacts", "CONTACT_ID"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

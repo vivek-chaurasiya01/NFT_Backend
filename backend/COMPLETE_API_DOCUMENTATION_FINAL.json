@@ -1,0 +1,985 @@
+{
+  "apiDocumentation": {
+    "title": "Complete MLM NFT Backend APIs",
+    "version": "1.0.0",
+    "baseUrl": "http://localhost:5000",
+    "description": "Complete API documentation for MLM NFT trading system with multi-level marketing, NFT marketplace, and wallet management",
+    "lastUpdated": "2026-01-25",
+    "totalApis": 25,
+    "categories": [
+      "Authentication",
+      "SuperAdmin",
+      "User Management", 
+      "Wallet Operations",
+      "NFT System",
+      "MLM System",
+      "Admin Settings"
+    ]
+  },
+  
+  "authentication": {
+    "description": "User registration, login, and account management APIs",
+    "baseRoute": "/api/auth",
+    "apis": {
+      "userRegister": {
+        "endpoint": "POST /api/auth/register",
+        "description": "Register new user with MLM referral system",
+        "authentication": "None",
+        "requestBody": {
+          "name": "string (required)",
+          "email": "string (required, unique)",
+          "mobile": "string (required)",
+          "password": "string (required)",
+          "walletAddress": "string (required, 0x format)",
+          "planType": "string (required: 'basic' or 'premium')",
+          "referralCode": "string (optional)"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/auth/register -H \"Content-Type: application/json\" -d '{\"name\":\"John Doe\",\"email\":\"john@example.com\",\"mobile\":\"9876543210\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\",\"planType\":\"basic\"}'",
+        "successResponse": {
+          "status": 201,
+          "body": {
+            "message": "User registered successfully",
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "user": {
+              "id": "user_id",
+              "name": "John Doe",
+              "email": "john@example.com",
+              "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+              "referralCode": "ABC123",
+              "currentPlan": "basic",
+              "purchaseLimit": 500,
+              "registrationAmount": 10,
+              "isActive": false,
+              "balance": 0
+            }
+          }
+        },
+        "errorResponse": {
+          "status": 400,
+          "body": {
+            "message": "User already exists"
+          }
+        },
+        "features": [
+          "MLM referral system",
+          "Plan-based registration (basic $10, premium $20)",
+          "Automatic referral code generation",
+          "Parent bonus distribution",
+          "JWT token generation"
+        ]
+      },
+      
+      "userLogin": {
+        "endpoint": "POST /api/auth/login",
+        "description": "User login with email and password",
+        "authentication": "None",
+        "requestBody": {
+          "email": "string (required)",
+          "password": "string (required)"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"john@example.com\",\"password\":\"123456\"}'",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "Login successful",
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "user": {
+              "id": "user_id",
+              "name": "John Doe",
+              "email": "john@example.com",
+              "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+              "referralCode": "ABC123",
+              "isActive": true,
+              "balance": 50.25
+            }
+          }
+        },
+        "errorResponse": {
+          "status": 400,
+          "body": {
+            "message": "Account not activated. Please complete payment to activate your account.",
+            "needsActivation": true
+          }
+        }
+      },
+      
+      "getAllUsers": {
+        "endpoint": "GET /api/auth/Getuser",
+        "description": "Get all registered users (admin only)",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/auth/Getuser -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "data": [
+              {
+                "id": "user_id",
+                "name": "John Doe",
+                "email": "john@example.com",
+                "referralCode": "ABC123",
+                "isActive": true,
+                "balance": 50.25,
+                "totalEarnings": 15.50,
+                "createdAt": "2026-01-25T10:00:00.000Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  
+  "superAdmin": {
+    "description": "SuperAdmin management and company operations",
+    "baseRoute": "/api/SuperAdmin",
+    "apis": {
+      "adminRegister": {
+        "endpoint": "POST /api/SuperAdmin/register",
+        "description": "Register new SuperAdmin",
+        "authentication": "None",
+        "requestBody": {
+          "name": "string (required)",
+          "email": "string (required)",
+          "mobile": "string (required)",
+          "cryptoWalletAddress": "string (required)",
+          "password": "string (required)"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/SuperAdmin/register -H \"Content-Type: application/json\" -d '{\"name\":\"Super Admin\",\"email\":\"admin@example.com\",\"mobile\":\"1234567890\",\"cryptoWalletAddress\":\"0x1234567890abcdef1234567890abcdef12345678\",\"password\":\"admin123\"}'",
+        "successResponse": {
+          "status": 201,
+          "body": {
+            "message": "Super User created successfully",
+            "userId": "admin_id",
+            "referralCode": "COMPANY_ROOT",
+            "companyWallet": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
+          }
+        }
+      },
+      
+      "adminLogin": {
+        "endpoint": "POST /api/SuperAdmin/login",
+        "description": "SuperAdmin login",
+        "authentication": "None",
+        "requestBody": {
+          "email": "string (required)",
+          "password": "string (required)"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/SuperAdmin/login -H \"Content-Type: application/json\" -d '{\"email\":\"admin@example.com\",\"password\":\"admin123\"}'",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "Login successful",
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "user": {
+              "id": "admin_id",
+              "name": "Super Admin",
+              "email": "admin@example.com",
+              "walletBalance": 20,
+              "companyBalance": 5000,
+              "companyWallet": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
+            }
+          }
+        }
+      },
+      
+      "companyBalance": {
+        "endpoint": "GET /api/SuperAdmin/company-balance",
+        "description": "Get company wallet balance and statistics",
+        "authentication": "Bearer Token (Admin)",
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/company-balance -H \"Authorization: Bearer ADMIN_TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "data": {
+              "superUserWallet": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+              "totalBalance": 5000.50,
+              "lastUpdated": "2026-01-25T19:09:07.501Z"
+            }
+          }
+        }
+      },
+      
+      "companyTransactions": {
+        "endpoint": "GET /api/SuperAdmin/company-transactions",
+        "description": "Get detailed company transaction history with MLM network graph",
+        "authentication": "Bearer Token (Admin)",
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/company-transactions -H \"Authorization: Bearer ADMIN_TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "transactions": [
+              {
+                "id": "transaction_id",
+                "user": {
+                  "name": "John Doe",
+                  "email": "john@example.com",
+                  "code": "ABC123"
+                },
+                "parent": {
+                  "name": "Parent User",
+                  "email": "parent@example.com",
+                  "code": "XYZ789"
+                },
+                "type": "Registration",
+                "amount": 10,
+                "companyShare": 9,
+                "parentCount": 1,
+                "status": "completed",
+                "description": "John Doe registered ($10). Parent: Parent User gets $1",
+                "date": "2026-01-25T19:01:57.723Z"
+              }
+            ],
+            "summary": {
+              "totalEarnings": 5000,
+              "totalIncome": 5200,
+              "totalPayouts": 200,
+              "transactionCount": 150
+            },
+            "graph": {
+              "nodes": [
+                {
+                  "id": "ABC123",
+                  "name": "John Doe",
+                  "email": "john@example.com",
+                  "active": true,
+                  "level": 0
+                }
+              ],
+              "edges": [
+                {
+                  "from": "XYZ789",
+                  "to": "ABC123",
+                  "type": "referral"
+                }
+              ],
+              "stats": {
+                "totalUsers": 250,
+                "activeUsers": 200,
+                "rootUsers": 50
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  
+  "walletOperations": {
+    "description": "Wallet activation, balance management, and withdrawals",
+    "baseRoute": "/api/wallet",
+    "apis": {
+      "activateWallet": {
+        "endpoint": "POST /api/wallet/activate",
+        "description": "Activate user wallet with transaction hash",
+        "authentication": "Bearer Token",
+        "requestBody": {
+          "txHash": "string (required)",
+          "walletAddress": "string (required)"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/wallet/activate -H \"Authorization: Bearer TOKEN\" -H \"Content-Type: application/json\" -d '{\"txHash\":\"0xabcdef1234567890\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\"}'",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "Account activated successfully",
+            "user": {
+              "id": "user_id",
+              "isActive": true,
+              "balance": 0
+            }
+          }
+        }
+      },
+      
+      "getBalance": {
+        "endpoint": "GET /api/wallet/balance",
+        "description": "Get user wallet balance and earnings",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/wallet/balance -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "balance": 150.75,
+            "totalEarnings": 25.50,
+            "isActive": true
+          }
+        }
+      },
+      
+      "withdraw": {
+        "endpoint": "POST /api/wallet/withdraw",
+        "description": "Request withdrawal of funds",
+        "authentication": "Bearer Token",
+        "requestBody": {
+          "amount": "number (required)",
+          "walletAddress": "string (required)"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/wallet/withdraw -H \"Authorization: Bearer TOKEN\" -H \"Content-Type: application/json\" -d '{\"amount\":25.50,\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\"}'",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "Withdrawal request submitted successfully",
+            "transactionId": "withdrawal_id",
+            "amount": 25.50,
+            "status": "pending",
+            "newBalance": 125.25
+          }
+        }
+      }
+    }
+  },
+  
+  "nftSystem": {
+    "description": "NFT marketplace, trading, and management system",
+    "baseRoute": "/api/nft",
+    "apis": {
+      "initializeSystem": {
+        "endpoint": "POST /api/nft/initialize",
+        "description": "Initialize NFT system with 500 NFTs in 125 batches",
+        "authentication": "Bearer Token",
+        "curl": "curl -X POST http://localhost:5000/api/nft/initialize -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "NFT System initialized successfully",
+            "system": {
+              "currentPhase": "pre-launch",
+              "currentBatch": 1,
+              "totalBatches": 125,
+              "adminNFTsSoldOut": false,
+              "preLaunchSettings": {
+                "totalNFTs": 500,
+                "soldNFTs": 0,
+                "pricePerNFT": 10,
+                "maxPerUser": 2,
+                "isActive": true,
+                "batchSize": 4
+              }
+            },
+            "totalNFTs": 500,
+            "totalBatches": 125,
+            "batchSize": 4
+          }
+        }
+      },
+      
+      "getMarketplace": {
+        "endpoint": "GET /api/nft/marketplace",
+        "description": "Get available NFTs from current active batch",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/nft/marketplace -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "nfts": [
+              {
+                "_id": "nft_id",
+                "nftId": "NFT_BATCH_1_1",
+                "batchId": 1,
+                "batchPosition": 1,
+                "buyPrice": 10,
+                "sellPrice": 20,
+                "status": "available",
+                "phase": "pre-launch",
+                "createdAt": "2026-01-25T13:02:06.228Z"
+              }
+            ],
+            "currentBatch": 1,
+            "totalBatches": 125,
+            "batchProgress": "2/4",
+            "phase": "pre-launch",
+            "message": "Batch 1 NFTs available"
+          }
+        }
+      },
+      
+      "buyPreLaunchNFT": {
+        "endpoint": "POST /api/nft/buy-prelaunch",
+        "description": "Buy NFT in pre-launch phase (max 2 per user)",
+        "authentication": "Bearer Token",
+        "curl": "curl -X POST http://localhost:5000/api/nft/buy-prelaunch -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "NFT purchased successfully",
+            "nft": {
+              "_id": "nft_id",
+              "nftId": "NFT_BATCH_1_1",
+              "batchId": 1,
+              "batchPosition": 1,
+              "buyPrice": 10,
+              "sellPrice": 20,
+              "status": "sold",
+              "userId": "user_id",
+              "buyDate": "2026-01-25T19:02:39.077Z"
+            },
+            "batchProgress": "3/4",
+            "nextBatchUnlocked": false
+          }
+        },
+        "errorResponse": {
+          "status": 400,
+          "body": {
+            "message": "Maximum 2 NFTs per user in pre-launch phase"
+          }
+        }
+      },
+      
+      "buyTradingNFT": {
+        "endpoint": "POST /api/nft/buy-trading",
+        "description": "Buy NFT in trading phase with hold/sell system",
+        "authentication": "Bearer Token",
+        "curl": "curl -X POST http://localhost:5000/api/nft/buy-trading -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "Trading NFTs purchased successfully",
+            "nftsReceived": 2,
+            "nfts": [
+              {
+                "nftId": "NFT_TRADING_123_HOLD",
+                "holdStatus": "hold",
+                "buyPrice": 10
+              },
+              {
+                "nftId": "NFT_TRADING_123_SELL", 
+                "holdStatus": "sell",
+                "buyPrice": 10
+              }
+            ],
+            "newBalance": 30,
+            "currentStatus": {
+              "holdNFTs": 1,
+              "sellNFTs": 1,
+              "totalNFTs": 2
+            }
+          }
+        }
+      },
+      
+      "sellNFT": {
+        "endpoint": "POST /api/nft/sell/:nftId",
+        "description": "Sell NFT with 40-40-20 distribution (User-Company-Parents)",
+        "authentication": "Bearer Token",
+        "curl": "curl -X POST http://localhost:5000/api/nft/sell/NFT_BATCH_1_1 -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "message": "NFT sold successfully",
+            "soldPrice": 20,
+            "userShare": 8,
+            "companyShare": 8,
+            "parentShare": 4,
+            "parentsInChain": 3,
+            "sharePerParent": "1.33",
+            "profit": -2,
+            "newBalance": 38,
+            "remainingNFTs": {
+              "hold": 1,
+              "sell": 2,
+              "total": 3
+            }
+          }
+        },
+        "errorResponse": {
+          "status": 400,
+          "body": {
+            "message": "Cannot sell NFT on hold. Only sell-status NFTs can be sold."
+          }
+        }
+      },
+      
+      "getMyNFTs": {
+        "endpoint": "GET /api/nft/my-nfts",
+        "description": "Get user's NFT collection with statistics",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/nft/my-nfts -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "nfts": [
+              {
+                "_id": "nft_id",
+                "nftId": "NFT_BATCH_1_1",
+                "batchId": 1,
+                "buyPrice": 10,
+                "sellPrice": 20,
+                "status": "sold",
+                "holdStatus": "hold",
+                "buyDate": "2026-01-25T19:02:39.077Z"
+              }
+            ],
+            "stats": {
+              "total": 2,
+              "sold": 2,
+              "holdNFTs": 1,
+              "sellNFTs": 1,
+              "totalProfit": 5.50,
+              "totalValue": 20
+            },
+            "categorized": {
+              "holdNFTs": [
+                {
+                  "nftId": "NFT_BATCH_1_1",
+                  "holdStatus": "hold"
+                }
+              ],
+              "sellNFTs": [
+                {
+                  "nftId": "NFT_BATCH_1_2",
+                  "holdStatus": "sell"
+                }
+              ]
+            }
+          }
+        }
+      },
+      
+      "getNFTStatus": {
+        "endpoint": "GET /api/nft/status",
+        "description": "Get NFT system status and phase information",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/nft/status -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "currentPhase": "pre-launch",
+            "preLaunch": {
+              "totalNFTs": 500,
+              "soldNFTs": 50,
+              "pricePerNFT": 10,
+              "maxPerUser": 2,
+              "isActive": true,
+              "availableNFTs": 450
+            },
+            "trading": {
+              "totalNFTs": 500000,
+              "tradingPrice": 20,
+              "buyOneGetOneFree": true,
+              "isActive": false
+            },
+            "blockchain": {
+              "burnRatio": 40,
+              "blockchainPrice": 0.25,
+              "totalSupply": 40000000,
+              "isLaunched": false
+            }
+          }
+        }
+      }
+    }
+  },
+  
+  "userManagement": {
+    "description": "User profile, dashboard, and MLM information",
+    "baseRoute": "/api/user",
+    "apis": {
+      "getUserProfile": {
+        "endpoint": "GET /api/user/profile",
+        "description": "Get user profile information",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/user/profile -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "user": {
+              "id": "user_id",
+              "name": "John Doe",
+              "email": "john@example.com",
+              "mobile": "9876543210",
+              "walletAddress": "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87",
+              "referralCode": "ABC123",
+              "currentPlan": "premium",
+              "isActive": true,
+              "balance": 150.75,
+              "totalEarnings": 25.50,
+              "createdAt": "2026-01-25T10:00:00.000Z"
+            }
+          }
+        }
+      },
+      
+      "getUserDashboard": {
+        "endpoint": "GET /api/user/dashboard",
+        "description": "Get user dashboard with statistics and recent transactions",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/user/dashboard -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "stats": {
+              "balance": 150.75,
+              "totalEarnings": 25.50,
+              "teamSize": 5,
+              "activeTeamMembers": 4,
+              "totalTransactions": 15,
+              "nftCount": 3,
+              "dailyInvestment": 20,
+              "totalInvestment": 100,
+              "currentPlan": "premium"
+            },
+            "recentTransactions": [
+              {
+                "_id": "transaction_id",
+                "type": "nft_sale",
+                "amount": 8,
+                "status": "completed",
+                "description": "NFT sold - User share (40%): $8 from total $20",
+                "createdAt": "2026-01-25T19:00:00.000Z"
+              }
+            ]
+          }
+        }
+      },
+      
+      "getMLMTree": {
+        "endpoint": "GET /api/user/mlm-tree",
+        "description": "Get user's MLM tree structure with referrals",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/user/mlm-tree -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "tree": {
+              "user": {
+                "name": "John Doe",
+                "referralCode": "ABC123",
+                "totalEarnings": 25.50
+              },
+              "directReferrals": [
+                {
+                  "_id": "user_id",
+                  "name": "Jane Smith",
+                  "email": "jane@example.com",
+                  "isActive": true,
+                  "totalEarnings": 15.25,
+                  "teamMembers": [],
+                  "createdAt": "2026-01-25T11:00:00.000Z"
+                }
+              ]
+            }
+          }
+        }
+      },
+      
+      "getUserTransactions": {
+        "endpoint": "GET /api/user/transactions",
+        "description": "Get user's transaction history",
+        "authentication": "Bearer Token",
+        "curl": "curl -X GET http://localhost:5000/api/user/transactions -H \"Authorization: Bearer TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "transactions": [
+              {
+                "_id": "transaction_id",
+                "type": "nft_purchase",
+                "amount": -10,
+                "status": "completed",
+                "description": "NFT purchased: NFT_BATCH_1_1",
+                "createdAt": "2026-01-25T19:00:00.000Z"
+              },
+              {
+                "_id": "transaction_id_2",
+                "type": "referral_bonus",
+                "amount": 1,
+                "status": "completed",
+                "description": "Level 1 referral bonus from Jane Smith registration",
+                "createdAt": "2026-01-25T18:00:00.000Z"
+              }
+            ],
+            "summary": {
+              "totalTransactions": 15,
+              "totalIncome": 50.75,
+              "totalExpenses": 25.25,
+              "netProfit": 25.50
+            }
+          }
+        }
+      }
+    }
+  },
+  
+  "adminSettings": {
+    "description": "Admin panel for user management, NFT creation, and system settings",
+    "baseRoute": "/api/admin-settings",
+    "apis": {
+      "createNFTBatch": {
+        "endpoint": "POST /api/admin-settings/nft/create-batch",
+        "description": "Create new NFT batch (Admin only)",
+        "authentication": "Bearer Token (Admin)",
+        "requestBody": {
+          "batchSize": "number (default: 4)",
+          "basePrice": "number (default: 10)"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/admin-settings/nft/create-batch -H \"Authorization: Bearer ADMIN_TOKEN\" -H \"Content-Type: application/json\" -d '{\"batchSize\":4,\"basePrice\":15}'",
+        "successResponse": {
+          "status": 201,
+          "body": {
+            "success": true,
+            "message": "Created batch 126 with 4 NFTs",
+            "data": {
+              "batchId": 126,
+              "nftsCreated": 4,
+              "basePrice": 15,
+              "nfts": [
+                {
+                  "nftId": "ADMIN_BATCH_126_1_1234567890",
+                  "batchId": 126,
+                  "batchPosition": 1,
+                  "buyPrice": 15,
+                  "sellPrice": 30,
+                  "status": "available"
+                }
+              ]
+            }
+          }
+        }
+      },
+      
+      "getNFTStats": {
+        "endpoint": "GET /api/admin-settings/nft/stats",
+        "description": "Get NFT statistics and batch distribution",
+        "authentication": "Bearer Token (Admin)",
+        "curl": "curl -X GET http://localhost:5000/api/admin-settings/nft/stats -H \"Authorization: Bearer ADMIN_TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "data": {
+              "overview": {
+                "total": 500,
+                "available": 450,
+                "sold": 50,
+                "locked": 0
+              },
+              "batchDistribution": [
+                {
+                  "_id": 1,
+                  "count": 4
+                },
+                {
+                  "_id": 2,
+                  "count": 4
+                }
+              ]
+            }
+          }
+        }
+      },
+      
+      "getAllUsers": {
+        "endpoint": "GET /api/admin-settings/users",
+        "description": "Get all users with pagination and search",
+        "authentication": "Bearer Token (Admin)",
+        "queryParams": {
+          "page": "number (default: 1)",
+          "limit": "number (default: 20)",
+          "status": "string (active/inactive)",
+          "search": "string (search by name/email/referralCode)"
+        },
+        "curl": "curl -X GET \"http://localhost:5000/api/admin-settings/users?page=1&limit=10&status=active\" -H \"Authorization: Bearer ADMIN_TOKEN\"",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "data": {
+              "users": [
+                {
+                  "_id": "user_id",
+                  "name": "John Doe",
+                  "email": "john@example.com",
+                  "referralCode": "ABC123",
+                  "isActive": true,
+                  "balance": 150.75,
+                  "totalEarnings": 25.50,
+                  "createdAt": "2026-01-25T10:00:00.000Z"
+                }
+              ],
+              "pagination": {
+                "current": 1,
+                "total": 250,
+                "pages": 25
+              }
+            }
+          }
+        }
+      },
+      
+      "adjustUserBalance": {
+        "endpoint": "PUT /api/admin-settings/users/:userId/balance",
+        "description": "Add or deduct user balance (Admin only)",
+        "authentication": "Bearer Token (Admin)",
+        "requestBody": {
+          "amount": "number (required)",
+          "type": "string (required: 'add' or 'deduct')",
+          "reason": "string (optional)"
+        },
+        "curl": "curl -X PUT http://localhost:5000/api/admin-settings/users/USER_ID/balance -H \"Authorization: Bearer ADMIN_TOKEN\" -H \"Content-Type: application/json\" -d '{\"amount\":50,\"type\":\"add\",\"reason\":\"Test balance\"}'",
+        "successResponse": {
+          "status": 200,
+          "body": {
+            "success": true,
+            "message": "Balance added successfully",
+            "data": {
+              "userId": "user_id",
+              "oldBalance": 100.50,
+              "newBalance": 150.50,
+              "adjustment": "+$50"
+            }
+          }
+        }
+      }
+    }
+  },
+  
+  "systemFeatures": {
+    "description": "Key system features and capabilities",
+    "features": {
+      "mlmSystem": {
+        "description": "Multi-level marketing with 10-level deep referral system",
+        "capabilities": [
+          "Automatic parent chain discovery",
+          "Equal bonus distribution among all parents",
+          "Real-time MLM network visualization",
+          "Commission tracking per level",
+          "Orphan user handling (no parent bonuses go to company)"
+        ]
+      },
+      "nftSystem": {
+        "description": "Advanced NFT trading system with batch management",
+        "capabilities": [
+          "500 NFTs in 125 sequential batches",
+          "Pre-launch phase (max 2 NFTs per user at $10)",
+          "Trading phase with hold/sell system",
+          "Automatic batch unlocking",
+          "40-40-20 profit distribution on sales"
+        ]
+      },
+      "holdSellSystem": {
+        "description": "Smart NFT management system",
+        "rules": [
+          "First purchase: $20 splits into 1 hold + 1 sell NFT ($10 each)",
+          "Subsequent purchases: Previous hold moves to sell, new NFT becomes hold",
+          "Always maintain exactly 1 hold NFT",
+          "Can sell multiple sell-status NFTs",
+          "Cannot sell hold-status NFTs"
+        ]
+      },
+      "paymentDistribution": {
+        "description": "Automated payment distribution system",
+        "registrationPayments": {
+          "basic": "$10 plan - $1 to each parent (max 10), rest to company",
+          "premium": "$20 plan - $1 to each parent (max 10), rest to company"
+        },
+        "nftSalePayments": {
+          "userShare": "40% of sale price",
+          "companyShare": "40% of sale price (60% if no parents)",
+          "parentShare": "20% divided equally among all parents in chain"
+        }
+      },
+      "security": {
+        "description": "Security and validation features",
+        "features": [
+          "JWT token authentication",
+          "Password hashing with bcrypt",
+          "Wallet address validation",
+          "Purchase limit enforcement",
+          "Transaction integrity checks",
+          "Admin role separation"
+        ]
+      }
+    }
+  },
+  
+  "errorCodes": {
+    "description": "Common error responses and their meanings",
+    "codes": {
+      "400": {
+        "description": "Bad Request",
+        "commonCauses": [
+          "Missing required fields",
+          "Invalid data format",
+          "Business rule violations (e.g., purchase limits)",
+          "Insufficient balance"
+        ]
+      },
+      "401": {
+        "description": "Unauthorized",
+        "commonCauses": [
+          "Missing or invalid JWT token",
+          "Token expired",
+          "Account not activated"
+        ]
+      },
+      "403": {
+        "description": "Forbidden",
+        "commonCauses": [
+          "Admin-only endpoint accessed by regular user",
+          "Account frozen by admin",
+          "Trading disabled"
+        ]
+      },
+      "404": {
+        "description": "Not Found",
+        "commonCauses": [
+          "NFT not found",
+          "User not found",
+          "Invalid referral code"
+        ]
+      },
+      "500": {
+        "description": "Internal Server Error",
+        "commonCauses": [
+          "Database connection issues",
+          "Unexpected server errors",
+          "Third-party service failures"
+        ]
+      }
+    }
+  },
+  
+  "testingGuide": {
+    "description": "Step-by-step testing guide for all APIs",
+    "steps": [
+      {
+        "step": 1,
+        "title": "Server Setup",
+        "description": "Start server and test basic connectivity",
+        "curl": "curl -X GET http://localhost:5000/test"
+      },
+      {
+        "step": 2,
+        "title": "Admin Setup",
+        "description": "Register and login SuperAdmin",
+        "apis": ["POST /api/SuperAdmin/register", "POST /api/SuperAdmin/login"]
+      },
+      {
+        "step": 3,
+        "title": "NFT System",
+        "description": "Initialize NFT system with 500 NFTs",
+        "apis": ["POST /api/nft/initialize", "GET /api/nft/marketplace"]
+      },
+      {
+        "step": 4,
+        "title": "User Registration",
+        "description": "Register users with MLM referral chain",
+        "apis": ["POST /api/auth/register", "POST /api/wallet/activate"]
+      },
+      {
+        "step": 5,
+        "title": "NFT Trading",
+        "description": "Test NFT purchase and selling",
+        "apis": ["POST /api/nft/buy-prelaunch", "GET /api/nft/my-nfts"]
+      },
+      {
+        "step": 6,
+        "title": "MLM Testing",
+        "description": "Verify MLM bonuses and network",
+        "apis": ["GET /api/user/mlm-tree", "GET /api/SuperAdmin/company-transactions"]
+      }
+    ]
+  }
+}

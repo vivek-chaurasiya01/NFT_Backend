@@ -1,0 +1,46 @@
+# MLM Registration Chain - Manual CURL Commands
+
+## Step 1: Admin Registration
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"Admin User\",\"email\":\"admin@test.com\",\"mobile\":\"1234567890\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C87\"}"
+
+## Step 2: User 1 (Admin referral) - Replace ADMIN_CODE with actual code
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 1\",\"email\":\"user1@test.com\",\"mobile\":\"1234567891\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C88\",\"referralCode\":\"ADMIN_CODE\"}"
+
+## Step 3: User 2 (User 1 referral) - Replace USER1_CODE with actual code
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 2\",\"email\":\"user2@test.com\",\"mobile\":\"1234567892\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C89\",\"referralCode\":\"USER1_CODE\"}"
+
+## Step 4: User 3 (User 2 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 3\",\"email\":\"user3@test.com\",\"mobile\":\"1234567893\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C90\",\"referralCode\":\"USER2_CODE\"}"
+
+## Step 5: User 4 (User 3 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 4\",\"email\":\"user4@test.com\",\"mobile\":\"1234567894\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C91\",\"referralCode\":\"USER3_CODE\"}"
+
+## Step 6: User 5 (User 4 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 5\",\"email\":\"user5@test.com\",\"mobile\":\"1234567895\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C92\",\"referralCode\":\"USER4_CODE\"}"
+
+## Step 7: User 6 (User 5 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 6\",\"email\":\"user6@test.com\",\"mobile\":\"1234567896\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C93\",\"referralCode\":\"USER5_CODE\"}"
+
+## Step 8: User 7 (User 6 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 7\",\"email\":\"user7@test.com\",\"mobile\":\"1234567897\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C94\",\"referralCode\":\"USER6_CODE\"}"
+
+## Step 9: User 8 (User 7 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 8\",\"email\":\"user8@test.com\",\"mobile\":\"1234567898\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C95\",\"referralCode\":\"USER7_CODE\"}"
+
+## Step 10: User 9 (User 8 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 9\",\"email\":\"user9@test.com\",\"mobile\":\"1234567899\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C96\",\"referralCode\":\"USER8_CODE\"}"
+
+## Step 11: User 10 (User 9 referral)
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"User 10\",\"email\":\"user10@test.com\",\"mobile\":\"1234567800\",\"password\":\"123456\",\"walletAddress\":\"0x742d35Cc6634C0532925a3b8D4C9db96590c6C97\",\"referralCode\":\"USER9_CODE\"}"
+
+## Check Admin Balance After All Registrations
+curl -X POST http://localhost:5000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"admin@test.com\",\"password\":\"123456\"}"
+
+## Expected MLM Chain:
+# Admin → User1 → User2 → User3 → User4 → User5 → User6 → User7 → User8 → User9 → User10
+
+## Expected Earnings:
+# Admin: $9 (from User 1-9 registrations)
+# User1: $8 (from User 2-9 registrations) 
+# User2: $7 (from User 3-9 registrations)
+# ...and so on

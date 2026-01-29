@@ -1,0 +1,388 @@
+{
+  "nft_api_documentation": {
+    "title": "Complete NFT Trading System API Documentation",
+    "version": "1.0.0",
+    "base_url": "http://localhost:5000",
+    "description": "Complete documentation for NFT trading system including admin NFT creation, user marketplace, buy/sell operations, and profit distribution",
+    
+    "authentication": {
+      "admin_auth": {
+        "type": "Bearer Token",
+        "login_endpoint": "POST /api/SuperAdmin/login",
+        "token_header": "Authorization: Bearer {admin_token}",
+        "description": "Required for admin NFT operations"
+      },
+      "user_auth": {
+        "type": "Bearer Token", 
+        "login_endpoint": "POST /api/auth/login",
+        "token_header": "Authorization: Bearer {user_token}",
+        "description": "Required for user NFT operations"
+      }
+    },
+
+    "admin_nft_endpoints": {
+      "create_nft_batch": {
+        "method": "POST",
+        "endpoint": "/api/admin-settings/nft/create-batch",
+        "auth_required": "Admin Token",
+        "description": "Admin creates new NFT batch for marketplace",
+        "request_body": {
+          "batchSize": {
+            "type": "number",
+            "default": 4,
+            "description": "Number of NFTs to create in batch"
+          },
+          "basePrice": {
+            "type": "number", 
+            "default": 10,
+            "description": "Buy price for each NFT (sell price = 2x buy price)"
+          }
+        },
+        "request_example": {
+          "batchSize": 4,
+          "basePrice": 15
+        },
+        "response_success": {
+          "success": true,
+          "message": "Created batch 12 with 4 NFTs",
+          "data": {
+            "batchId": 12,
+            "nftsCreated": 4,
+            "basePrice": 15,
+            "nfts": [
+              {
+                "userId": null,
+                "nftId": "ADMIN_BATCH_12_1_1769068239178",
+                "batchId": 12,
+                "buyPrice": 15,
+                "sellPrice": 30,
+                "status": "listed",
+                "generation": 1,
+                "isLocked": false
+              }
+            ]
+          }
+        },
+        "curl_example": "curl -X POST http://localhost:5000/api/admin-settings/nft/create-batch -H \"Content-Type: application/json\" -H \"Authorization: Bearer {admin_token}\" -d '{\"batchSize\":4,\"basePrice\":15}'"
+      },
+
+      "get_nft_stats": {
+        "method": "GET",
+        "endpoint": "/api/admin-settings/nft/stats",
+        "auth_required": "Admin Token",
+        "description": "Get NFT statistics and batch distribution",
+        "response_success": {
+          "success": true,
+          "data": {
+            "overview": {
+              "total": 53,
+              "listed": 47,
+              "sold": 2,
+              "holding": 2
+            },
+            "batchDistribution": [
+              {"_id": 1, "count": 8},
+              {"_id": 2, "count": 4},
+              {"_id": 12, "count": 3}
+            ]
+          }
+        },
+        "curl_example": "curl -X GET http://localhost:5000/api/admin-settings/nft/stats -H \"Authorization: Bearer {admin_token}\""
+      }
+    },
+
+    "user_nft_endpoints": {
+      "get_marketplace": {
+        "method": "GET",
+        "endpoint": "/api/nft/marketplace", 
+        "auth_required": "User Token",
+        "description": "View all available NFTs for purchase (admin + user created)",
+        "response_success": {
+          "nfts": [
+            {
+              "_id": "6971d6cf4be43d3de26102af",
+              "userId": null,
+              "nftId": "ADMIN_BATCH_12_1_1769068239178",
+              "batchId": 12,
+              "buyPrice": 20,
+              "sellPrice": 40,
+              "status": "listed",
+              "generation": 1,
+              "isLocked": false
+            }
+          ],
+          "message": "NFTs available"
+        },
+        "curl_example": "curl -X GET http://localhost:5000/api/nft/marketplace -H \"Authorization: Bearer {user_token}\""
+      },
+
+      "buy_nft": {
+        "method": "POST",
+        "endpoint": "/api/nft/buy",
+        "auth_required": "User Token",
+        "description": "Purchase specific NFT from marketplace",
+        "request_body": {
+          "nftId": {
+            "type": "string",
+            "required": true,
+            "description": "Unique NFT ID to purchase"
+          }
+        },
+        "request_example": {
+          "nftId": "ADMIN_BATCH_12_1_1769068239178"
+        },
+        "validation_rules": [
+          "User must be active and not frozen",
+          "User must have sufficient balance",
+          "Daily investment limit not exceeded",
+          "NFT must be available (status: listed)"
+        ],
+        "response_success": {
+          "message": "NFT purchased successfully",
+          "nft": {
+            "userId": "6971bfcc3313b8639b615caf",
+            "nftId": "ADMIN_BATCH_12_1_1769068239178",
+            "status": "hold",
+            "buyPrice": 20
+          },
+          "newBalance": 18
+        },
+        "financial_impact": {
+          "user_balance": "Deducted by NFT buy price",
+          "nft_ownership": "Transferred from null/previous owner to buyer",
+          "nft_status": "Changed from 'listed' to 'hold'"
+        },
+        "curl_example": "curl -X POST http://localhost:5000/api/nft/buy -H \"Content-Type: application/json\" -H \"Authorization: Bearer {user_token}\" -d '{\"nftId\":\"ADMIN_BATCH_12_1_1769068239178\"}'"
+      },
+
+      "sell_nft": {
+        "method": "POST", 
+        "endpoint": "/api/nft/sell/{nftId}",
+        "auth_required": "User Token",
+        "description": "Sell owned NFT with profit distribution and new NFT generation",
+        "path_parameters": {
+          "nftId": {
+            "type": "string",
+            "required": true,
+            "description": "NFT ID to sell"
+          }
+        },
+        "validation_rules": [
+          "User must own the NFT",
+          "NFT status must be 'hold'", 
+          "User must have more than 1 NFT (cannot sell last NFT)",
+          "User trading must be enabled"
+        ],
+        "profit_distribution": {
+          "sell_price": "2x buy price",
+          "user_share": "40% of sell price",
+          "company_share": "40% of sell price", 
+          "parent_share": "20% of sell price (if parent exists)"
+        },
+        "response_success": {
+          "message": "NFT sold successfully",
+          "soldPrice": 40,
+          "userShare": 16,
+          "companyShare": 16, 
+          "parentShare": 8,
+          "profit": 0,
+          "newNFTs": [
+            {
+              "nftId": "NFT_1769068358977_1_user123",
+              "buyPrice": 20,
+              "status": "locked",
+              "isLocked": true,
+              "generation": 2
+            },
+            {
+              "nftId": "NFT_1769068358977_2_user123", 
+              "buyPrice": 20,
+              "status": "listed",
+              "isLocked": false,
+              "generation": 2
+            }
+          ],
+          "newBalance": 34
+        },
+        "new_nft_generation": {
+          "count": 2,
+          "price": "Half of sell price each",
+          "nft_1": "Status: locked (cannot be sold immediately)",
+          "nft_2": "Status: listed (available in marketplace)"
+        },
+        "curl_example": "curl -X POST http://localhost:5000/api/nft/sell/ADMIN_BATCH_12_1_1769068239178 -H \"Authorization: Bearer {user_token}\""
+      },
+
+      "get_my_nfts": {
+        "method": "GET",
+        "endpoint": "/api/nft/my-nfts",
+        "auth_required": "User Token", 
+        "description": "Get user's NFT collection with statistics",
+        "response_success": {
+          "nfts": [
+            {
+              "_id": "6971d6cf4be43d3de26102af",
+              "userId": "6971bfcc3313b8639b615caf",
+              "nftId": "ADMIN_BATCH_12_1_1769068239178",
+              "batchId": 12,
+              "buyPrice": 20,
+              "sellPrice": 40,
+              "status": "hold",
+              "generation": 1,
+              "profit": 0
+            }
+          ],
+          "stats": {
+            "total": 5,
+            "holding": 2,
+            "locked": 1, 
+            "listed": 1,
+            "sold": 1,
+            "totalProfit": -2
+          }
+        },
+        "curl_example": "curl -X GET http://localhost:5000/api/nft/my-nfts -H \"Authorization: Bearer {user_token}\""
+      }
+    },
+
+    "nft_status_definitions": {
+      "hold": {
+        "description": "User owns NFT and can sell it",
+        "actions_allowed": ["sell", "view"]
+      },
+      "listed": {
+        "description": "NFT available for purchase in marketplace",
+        "actions_allowed": ["buy"]
+      },
+      "sold": {
+        "description": "NFT has been sold, historical record",
+        "actions_allowed": ["view_history"]
+      },
+      "locked": {
+        "description": "NFT owned but temporarily locked (cannot sell)",
+        "actions_allowed": ["view", "wait_for_unlock"]
+      }
+    },
+
+    "nft_generation_system": {
+      "generation_1": "Original NFTs (admin created or initial user NFTs)",
+      "generation_2": "NFTs created from generation 1 sales",
+      "generation_n": "Each sale creates next generation NFTs",
+      "price_inheritance": "New NFTs price = half of parent sell price"
+    },
+
+    "business_logic": {
+      "nft_lifecycle": [
+        "Created (admin) → listed",
+        "Purchased (user) → hold", 
+        "Sold (user) → sold",
+        "Generates 2 new NFTs → 1 locked, 1 listed"
+      ],
+      "pricing_mechanism": {
+        "buy_price": "Set by admin or inherited from parent NFT",
+        "sell_price": "Always 2x buy price",
+        "new_nft_price": "Half of parent sell price"
+      },
+      "profit_sharing": {
+        "user_gets": "40% of sell price",
+        "company_gets": "40% of sell price + original buy amount",
+        "parent_gets": "20% of sell price (if exists)"
+      }
+    },
+
+    "transaction_types_created": {
+      "nft_purchase": {
+        "when": "User buys NFT",
+        "amount": "Negative (deducted from user balance)",
+        "description": "NFT purchase transaction"
+      },
+      "nft_sale": {
+        "when": "User sells NFT", 
+        "amount": "Positive (user's 40% share)",
+        "description": "NFT sale profit for user"
+      },
+      "company_earning": {
+        "when": "NFT purchase and sale",
+        "amount": "Company's share from transactions",
+        "description": "Company revenue from NFT trading"
+      },
+      "nft_parent_bonus": {
+        "when": "User sells NFT",
+        "amount": "Parent's 20% share",
+        "description": "Parent bonus from referral's NFT sale"
+      }
+    },
+
+    "error_responses": {
+      "insufficient_balance": {
+        "status": 400,
+        "message": "Insufficient balance"
+      },
+      "nft_not_found": {
+        "status": 404,
+        "message": "NFT not found or not available"
+      },
+      "trading_disabled": {
+        "status": 400,
+        "message": "Trading disabled by admin"
+      },
+      "daily_limit_exceeded": {
+        "status": 400,
+        "message": "Daily investment limit exceeded"
+      },
+      "cannot_sell_last_nft": {
+        "status": 400,
+        "message": "Cannot sell last NFT. Purchase another first."
+      },
+      "unauthorized": {
+        "status": 401,
+        "message": "Invalid or expired token"
+      }
+    },
+
+    "testing_workflow": {
+      "admin_workflow": [
+        "1. Admin login → Get admin token",
+        "2. Create NFT batch → NFTs available in marketplace",
+        "3. Check NFT stats → Verify creation"
+      ],
+      "user_workflow": [
+        "1. User login → Get user token",
+        "2. View marketplace → See available NFTs",
+        "3. Check balance → Ensure sufficient funds",
+        "4. Buy NFT → NFT transferred to user",
+        "5. View my NFTs → Confirm ownership",
+        "6. Sell NFT → Profit distribution + new NFTs generated",
+        "7. Check updated balance → Verify profit received"
+      ]
+    },
+
+    "integration_examples": {
+      "complete_flow_curl": [
+        "# Admin creates NFTs",
+        "curl -X POST http://localhost:5000/api/SuperAdmin/login -H \"Content-Type: application/json\" -d '{\"email\":\"admin@test.com\",\"password\":\"123456\"}'",
+        "curl -X POST http://localhost:5000/api/admin-settings/nft/create-batch -H \"Authorization: Bearer {admin_token}\" -d '{\"batchSize\":4,\"basePrice\":15}'",
+        "",
+        "# User buys and sells",
+        "curl -X POST http://localhost:5000/api/auth/login -H \"Content-Type: application/json\" -d '{\"email\":\"user@test.com\",\"password\":\"123456\"}'",
+        "curl -X GET http://localhost:5000/api/nft/marketplace -H \"Authorization: Bearer {user_token}\"",
+        "curl -X POST http://localhost:5000/api/nft/buy -H \"Authorization: Bearer {user_token}\" -d '{\"nftId\":\"ADMIN_BATCH_1_1_123456\"}'",
+        "curl -X POST http://localhost:5000/api/nft/sell/ADMIN_BATCH_1_1_123456 -H \"Authorization: Bearer {user_token}\""
+      ]
+    },
+
+    "database_models": {
+      "nft_schema": {
+        "userId": "ObjectId (null for admin NFTs)",
+        "nftId": "String (unique identifier)",
+        "batchId": "Number (batch grouping)",
+        "buyPrice": "Number (purchase price)",
+        "sellPrice": "Number (2x buy price)",
+        "status": "String (hold|listed|sold|locked)",
+        "isLocked": "Boolean (temporary lock)",
+        "generation": "Number (NFT generation level)",
+        "profit": "Number (calculated profit/loss)"
+      }
+    }
+  }
+}

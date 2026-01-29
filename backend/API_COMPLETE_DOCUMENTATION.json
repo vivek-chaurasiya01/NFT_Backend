@@ -1,0 +1,609 @@
+{
+  "apiDocumentation": {
+    "title": "MLM Backend API Documentation",
+    "baseUrl": "http://localhost:5000/api/SuperAdmin",
+    "description": "Complete API documentation for MLM system with parent-child hierarchy management",
+    "endpoints": [
+      {
+        "id": 1,
+        "name": "Super Admin Register",
+        "method": "POST",
+        "endpoint": "/register",
+        "description": "Register a new super admin user",
+        "requestBody": {
+          "name": "string (required)",
+          "email": "string (required)",
+          "mobile": "string (required)",
+          "cryptoWalletAddress": "string (required)",
+          "password": "string (required)"
+        },
+        "sampleRequest": {
+          "name": "Super Admin",
+          "email": "admin@example.com",
+          "mobile": "1234567890",
+          "cryptoWalletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+          "password": "admin123"
+        },
+        "sampleResponse": {
+          "message": "Super User created successfully",
+          "userId": "675a1b2c3d4e5f6789012345",
+          "referralCode": "COMPANY_ROOT",
+          "companyWallet": "0xCompanyWalletAddress"
+        },
+        "curl": "curl -X POST http://localhost:5000/api/SuperAdmin/register -H \"Content-Type: application/json\" -d '{\"name\":\"Super Admin\",\"email\":\"admin@example.com\",\"mobile\":\"1234567890\",\"cryptoWalletAddress\":\"0x1234567890abcdef1234567890abcdef12345678\",\"password\":\"admin123\"}'"
+      },
+      {
+        "id": 2,
+        "name": "Super Admin Login",
+        "method": "POST",
+        "endpoint": "/login",
+        "description": "Login super admin and get JWT token",
+        "requestBody": {
+          "email": "string (required)",
+          "password": "string (required)"
+        },
+        "sampleRequest": {
+          "email": "admin@example.com",
+          "password": "admin123"
+        },
+        "sampleResponse": {
+          "message": "Login successful",
+          "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "user": {
+            "id": "675a1b2c3d4e5f6789012345",
+            "name": "Super Admin",
+            "email": "admin@example.com",
+            "walletBalance": 0,
+            "companyBalance": 1500.75,
+            "companyWallet": "0xCompanyWalletAddress"
+          }
+        },
+        "curl": "curl -X POST http://localhost:5000/api/SuperAdmin/login -H \"Content-Type: application/json\" -d '{\"email\":\"admin@example.com\",\"password\":\"admin123\"}'"
+      },
+      {
+        "id": 3,
+        "name": "Get Company Transactions",
+        "method": "GET",
+        "endpoint": "/company-transactions",
+        "description": "Get all company transactions with MLM hierarchy details",
+        "parameters": "None",
+        "sampleResponse": {
+          "success": true,
+          "transactions": [
+            {
+              "id": "675a1b2c3d4e5f6789012346",
+              "user": {
+                "name": "John Doe",
+                "email": "john@example.com",
+                "code": "REF123456"
+              },
+              "parent": {
+                "name": "Jane Smith",
+                "email": "jane@example.com",
+                "code": "REF789012"
+              },
+              "type": "Registration",
+              "amount": 5.0,
+              "companyShare": 5.0,
+              "parentCount": 1,
+              "status": "completed",
+              "description": "John Doe registered ($10). Parent: Jane Smith gets $1",
+              "date": "2024-01-15T10:30:00.000Z"
+            }
+          ],
+          "summary": {
+            "totalEarnings": 1500.75,
+            "totalIncome": 2000.00,
+            "totalPayouts": 500.25,
+            "transactionCount": 50
+          },
+          "graph": {
+            "nodes": [],
+            "edges": [],
+            "stats": {
+              "totalUsers": 100,
+              "activeUsers": 85,
+              "rootUsers": 10
+            }
+          },
+          "companyWallet": "0xCompanyWalletAddress"
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/company-transactions"
+      },
+      {
+        "id": 4,
+        "name": "Get Company Balance",
+        "method": "GET",
+        "endpoint": "/company-balance",
+        "description": "Get current company wallet balance",
+        "headers": {
+          "Authorization": "Bearer JWT_TOKEN"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "superUserWallet": "0xCompanyWalletAddress",
+            "totalBalance": 1500.75,
+            "lastUpdated": "2024-01-15T10:30:00.000Z"
+          }
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/company-balance -H \"Authorization: Bearer JWT_TOKEN\""
+      },
+      {
+        "id": 5,
+        "name": "Get All Transactions",
+        "method": "GET",
+        "endpoint": "/all-transactions",
+        "description": "Get paginated list of all transactions with filters",
+        "headers": {
+          "Authorization": "Bearer JWT_TOKEN"
+        },
+        "parameters": {
+          "page": "number (optional, default: 1)",
+          "limit": "number (optional, default: 50)",
+          "type": "string (optional)",
+          "status": "string (optional)"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "transactions": [
+              {
+                "_id": "675a1b2c3d4e5f6789012346",
+                "amount": 25.50,
+                "type": "referral_bonus",
+                "description": "Referral bonus",
+                "userId": {
+                  "name": "John Doe",
+                  "email": "john@example.com"
+                },
+                "status": "completed",
+                "createdAt": "2024-01-15T10:30:00.000Z"
+              }
+            ],
+            "pagination": {
+              "current": 1,
+              "pages": 5,
+              "total": 250
+            }
+          }
+        },
+        "curl": "curl -X GET \"http://localhost:5000/api/SuperAdmin/all-transactions?page=1&limit=20\" -H \"Authorization: Bearer JWT_TOKEN\""
+      },
+      {
+        "id": 6,
+        "name": "Get Transaction Statistics",
+        "method": "GET",
+        "endpoint": "/transaction-stats",
+        "description": "Get transaction statistics grouped by type and status",
+        "headers": {
+          "Authorization": "Bearer JWT_TOKEN"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "typeStats": [
+              {
+                "_id": "referral_bonus",
+                "count": 150,
+                "totalAmount": 750.50,
+                "avgAmount": 5.00
+              },
+              {
+                "_id": "company_earning",
+                "count": 100,
+                "totalAmount": 1500.75,
+                "avgAmount": 15.00
+              }
+            ],
+            "statusStats": [
+              {
+                "_id": "completed",
+                "count": 200
+              },
+              {
+                "_id": "pending",
+                "count": 50
+              }
+            ],
+            "lastUpdated": "2024-01-15T10:30:00.000Z"
+          }
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/transaction-stats -H \"Authorization: Bearer JWT_TOKEN\""
+      },
+      {
+        "id": 7,
+        "name": "Get Admin Balance",
+        "method": "GET",
+        "endpoint": "/admin-balance",
+        "description": "Get admin's personal balance and earnings",
+        "headers": {
+          "Authorization": "Bearer JWT_TOKEN"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "adminId": "675a1b2c3d4e5f6789012345",
+            "name": "Super Admin",
+            "email": "admin@example.com",
+            "referralCode": "COMPANY_ROOT",
+            "walletBalance": 500.25,
+            "totalReferralEarnings": 250.50,
+            "cryptoWalletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+            "registrationAmount": 10,
+            "paymentStatus": "completed",
+            "isActive": true
+          }
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/admin-balance -H \"Authorization: Bearer JWT_TOKEN\""
+      },
+      {
+        "id": 8,
+        "name": "Get MLM Distribution Summary",
+        "method": "GET",
+        "endpoint": "/mlm-summary",
+        "description": "Get complete MLM money distribution summary",
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "totalRegistrationFees": 1000,
+            "totalDistributedToUsers": 400.50,
+            "totalCompanyEarnings": 599.50,
+            "totalRegistrations": 100,
+            "breakdown": {
+              "usersShare": "$400.50",
+              "companyShare": "$599.50",
+              "percentage": {
+                "users": "40.1%",
+                "company": "59.9%"
+              }
+            },
+            "summary": "Total Distributed: $400.50 to users, $599.50 to company wallet"
+          }
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/mlm-summary"
+      },
+      {
+        "id": 9,
+        "name": "Get Detailed Company Transactions",
+        "method": "GET",
+        "endpoint": "/detailed-transactions",
+        "description": "Get detailed company transactions with pagination and breakdown",
+        "headers": {
+          "Authorization": "Bearer JWT_TOKEN"
+        },
+        "parameters": {
+          "page": "number (optional, default: 1)",
+          "limit": "number (optional, default: 20)"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "transactions": [
+              {
+                "id": "675a1b2c3d4e5f6789012346",
+                "amount": 5.0,
+                "type": "Income",
+                "description": "Registration fee from user",
+                "user": {
+                  "name": "John Doe",
+                  "email": "john@example.com",
+                  "referralCode": "REF123456"
+                },
+                "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+                "status": "completed",
+                "createdAt": "2024-01-15T10:30:00.000Z",
+                "txHash": "0xabcdef1234567890abcdef1234567890abcdef12"
+              }
+            ],
+            "summary": {
+              "totalBalance": 1500.75,
+              "totalTransactions": 100,
+              "breakdown": [
+                {
+                  "_id": "Income",
+                  "totalAmount": 2000.00,
+                  "count": 80
+                },
+                {
+                  "_id": "Payout",
+                  "totalAmount": -500.25,
+                  "count": 20
+                }
+              ],
+              "companyWallet": "0xCompanyWalletAddress"
+            },
+            "pagination": {
+              "current": 1,
+              "limit": 20,
+              "total": 100,
+              "pages": 5
+            },
+            "lastUpdated": "2024-01-15T10:30:00.000Z"
+          }
+        },
+        "curl": "curl -X GET \"http://localhost:5000/api/SuperAdmin/detailed-transactions?page=1&limit=20\" -H \"Authorization: Bearer JWT_TOKEN\""
+      },
+      {
+        "id": 10,
+        "name": "Get User Parent Count",
+        "method": "GET",
+        "endpoint": "/user-parents/:userId",
+        "description": "Get specific user's parent count and hierarchy chain",
+        "parameters": {
+          "userId": "string (required) - User ID in URL path"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "user": {
+              "name": "John Doe",
+              "email": "john@example.com",
+              "referralCode": "REF123456"
+            },
+            "parentCount": 3,
+            "isRootUser": false,
+            "parentChain": [
+              {
+                "name": "Jane Smith",
+                "email": "jane@example.com",
+                "referralCode": "REF789012",
+                "level": 1
+              },
+              {
+                "name": "Mike Johnson",
+                "email": "mike@example.com",
+                "referralCode": "REF345678",
+                "level": 2
+              },
+              {
+                "name": "Sarah Wilson",
+                "email": "sarah@example.com",
+                "referralCode": "REF901234",
+                "level": 3
+              }
+            ]
+          }
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/user-parents/675a1b2c3d4e5f6789012345"
+      },
+      {
+        "id": 11,
+        "name": "Get MLM Hierarchy",
+        "method": "GET",
+        "endpoint": "/mlm-hierarchy",
+        "description": "Get complete MLM hierarchy with all users and their parent-child relationships",
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "users": [
+              {
+                "id": "675a1b2c3d4e5f6789012345",
+                "name": "John Doe",
+                "email": "john@example.com",
+                "referralCode": "REF123456",
+                "parentCount": 2,
+                "childrenCount": 5,
+                "status": "Active",
+                "walletBalance": 150.75,
+                "joinedDate": "2024-01-15T10:30:00.000Z",
+                "isRootUser": false,
+                "hasChildren": true
+              },
+              {
+                "id": "675a1b2c3d4e5f6789012346",
+                "name": "Jane Smith",
+                "email": "jane@example.com",
+                "referralCode": "REF789012",
+                "parentCount": 0,
+                "childrenCount": 12,
+                "status": "Active",
+                "walletBalance": 500.00,
+                "joinedDate": "2024-01-10T08:15:00.000Z",
+                "isRootUser": true,
+                "hasChildren": true
+              }
+            ],
+            "summary": {
+              "totalUsers": 100,
+              "activeUsers": 85,
+              "rootUsers": 10,
+              "usersWithChildren": 45
+            }
+          }
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/mlm-hierarchy"
+      },
+      {
+        "id": 12,
+        "name": "Get User Detailed View",
+        "method": "GET",
+        "endpoint": "/user-details/:userId",
+        "description": "Get comprehensive user details with parent chain, children, and transactions",
+        "parameters": {
+          "userId": "string (required) - User ID in URL path"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "user": {
+              "id": "675a1b2c3d4e5f6789012345",
+              "name": "John Doe",
+              "email": "john@example.com",
+              "referralCode": "REF123456",
+              "status": "Active",
+              "walletBalance": 250.75,
+              "joinedDate": "2024-01-15T10:30:00.000Z",
+              "parentCount": 3,
+              "childrenCount": 5
+            },
+            "parentChain": [
+              {
+                "id": "675a1b2c3d4e5f6789012346",
+                "name": "Jane Smith",
+                "email": "jane@example.com",
+                "referralCode": "REF789012",
+                "status": "Active"
+              },
+              {
+                "id": "675a1b2c3d4e5f6789012347",
+                "name": "Mike Johnson",
+                "email": "mike@example.com",
+                "referralCode": "REF345678",
+                "status": "Active"
+              },
+              {
+                "id": "675a1b2c3d4e5f6789012348",
+                "name": "Sarah Wilson",
+                "email": "sarah@example.com",
+                "referralCode": "REF901234",
+                "status": "Active"
+              }
+            ],
+            "directChildren": [
+              {
+                "id": "675a1b2c3d4e5f6789012349",
+                "name": "Alice Green",
+                "email": "alice@example.com",
+                "referralCode": "REF222222",
+                "status": "Active",
+                "joinedDate": "2024-01-20T14:45:00.000Z"
+              },
+              {
+                "id": "675a1b2c3d4e5f678901234a",
+                "name": "Bob White",
+                "email": "bob@example.com",
+                "referralCode": "REF333333",
+                "status": "Active",
+                "joinedDate": "2024-01-22T09:15:00.000Z"
+              }
+            ],
+            "recentTransactions": [
+              {
+                "_id": "675a1b2c3d4e5f678901234b",
+                "amount": 25.50,
+                "type": "referral_bonus",
+                "description": "Referral bonus from REF222222",
+                "status": "completed",
+                "createdAt": "2024-01-25T12:30:00.000Z"
+              }
+            ],
+            "stats": {
+              "totalEarnings": 125.75,
+              "totalReferrals": 5,
+              "activeReferrals": 4
+            }
+          }
+        },
+        "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/user-details/675a1b2c3d4e5f6789012345"
+      },
+      {
+        "id": 13,
+        "name": "Get Registration Preview",
+        "method": "GET",
+        "endpoint": "/registration-preview",
+        "description": "Preview MLM calculation before user registration - shows parent count and money distribution",
+        "parameters": {
+          "referralCode": "string (optional) - Referral code to check hierarchy"
+        },
+        "sampleResponse": {
+          "success": true,
+          "data": {
+            "isRootUser": false,
+            "parentCount": 3,
+            "parentChain": [
+              {
+                "level": 1,
+                "name": "Direct Parent",
+                "email": "parent1@test.com",
+                "referralCode": "REF123456",
+                "bonus": 2.5
+              },
+              {
+                "level": 2,
+                "name": "Grandparent",
+                "email": "parent2@test.com",
+                "referralCode": "REF789012",
+                "bonus": 2.0
+              },
+              {
+                "level": 3,
+                "name": "Great Grandparent",
+                "email": "parent3@test.com",
+                "referralCode": "REF345678",
+                "bonus": 1.5
+              }
+            ],
+            "moneyDistribution": {
+              "registrationFee": 10,
+              "totalToParents": 6.0,
+              "toCompany": 4.0,
+              "breakdown": [
+                {
+                  "level": 1,
+                  "parentName": "Direct Parent",
+                  "bonus": 2.5,
+                  "percentage": "25.0"
+                },
+                {
+                  "level": 2,
+                  "parentName": "Grandparent",
+                  "bonus": 2.0,
+                  "percentage": "20.0"
+                },
+                {
+                  "level": 3,
+                  "parentName": "Great Grandparent",
+                  "bonus": 1.5,
+                  "percentage": "15.0"
+                }
+              ],
+              "companyPercentage": "40.0",
+              "parentsPercentage": "60.0"
+            },
+            "message": "You will have 3 parents in your upline"
+          }
+        },
+        "curl": "curl -X GET \"http://localhost:5000/api/SuperAdmin/registration-preview?referralCode=REF123456\""
+      }
+    ],
+    "mlmChainCreation": {
+      "title": "MLM Chain Creation Example",
+      "description": "Step-by-step process to create A → B → C → D chain",
+      "steps": [
+        {
+          "step": 1,
+          "description": "Register User A (Root User)",
+          "curl": "curl -X POST http://localhost:5000/api/auth/register -H \"Content-Type: application/json\" -d '{\"name\":\"User A\",\"email\":\"usera@test.com\",\"password\":\"123456\",\"cryptoWalletAddress\":\"0x1111111111111111111111111111111111111111\"}'"
+        },
+        {
+          "step": 2,
+          "description": "Register User B (A's referral)",
+          "curl": "curl -X POST http://localhost:5000/api/auth/register -H \"Content-Type: application/json\" -d '{\"name\":\"User B\",\"email\":\"userb@test.com\",\"password\":\"123456\",\"referredBy\":\"REF_A_CODE\",\"cryptoWalletAddress\":\"0x2222222222222222222222222222222222222222\"}'"
+        },
+        {
+          "step": 3,
+          "description": "Register User C (B's referral)",
+          "curl": "curl -X POST http://localhost:5000/api/auth/register -H \"Content-Type: application/json\" -d '{\"name\":\"User C\",\"email\":\"userc@test.com\",\"password\":\"123456\",\"referredBy\":\"REF_B_CODE\",\"cryptoWalletAddress\":\"0x3333333333333333333333333333333333333333\"}'"
+        },
+        {
+          "step": 4,
+          "description": "Register User D (C's referral)",
+          "curl": "curl -X POST http://localhost:5000/api/auth/register -H \"Content-Type: application/json\" -d '{\"name\":\"User D\",\"email\":\"userd@test.com\",\"password\":\"123456\",\"referredBy\":\"REF_C_CODE\",\"cryptoWalletAddress\":\"0x4444444444444444444444444444444444444444\"}'"
+        },
+        {
+          "step": 5,
+          "description": "Check User D Details (should show 3 parents)",
+          "curl": "curl -X GET http://localhost:5000/api/SuperAdmin/user-details/USER_D_ID"
+        }
+      ]
+    },
+    "notes": {
+      "authentication": "Some endpoints require JWT token in Authorization header",
+      "pagination": "Most list endpoints support page and limit parameters",
+      "mlmLogic": "Registration fee is $10, distributed among parents with company taking remainder",
+      "parentBonus": "First 5 parent levels get bonus: Level 1=$2.5, Level 2=$2, Level 3=$1.5, Level 4=$1, Level 5=$0.5",
+      "companyShare": "Company gets remaining amount after parent bonuses are distributed"
+    }
+  }
+}

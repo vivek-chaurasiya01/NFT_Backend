@@ -1,0 +1,242 @@
+{
+  "nft_complete_code_access": {
+    "overview": {
+      "description": "Complete NFT System - Models, Controllers, Routes, Middleware",
+      "total_files": 6,
+      "components": ["Models", "Controllers", "Routes", "Middleware", "Admin Routes", "Collection"]
+    },
+
+    "file_structure": {
+      "models": {
+        "NFT.js": "NFT, NFTSystem, NFTBatch models",
+        "User.js": "User model with NFT integration"
+      },
+      "controllers": {
+        "nftController.js": "All NFT business logic",
+        "authController.js": "Authentication logic"
+      },
+      "routes": {
+        "nft.js": "NFT API routes",
+        "admin.js": "Admin management routes",
+        "auth.js": "Authentication routes"
+      },
+      "middleware": {
+        "auth.js": "JWT authentication middleware"
+      },
+      "collections": {
+        "postman_collection.json": "Complete API collection"
+      }
+    },
+
+    "models_code": {
+      "nft_model": {
+        "file": "models/NFT.js",
+        "description": "NFT, NFTSystem, NFTBatch schemas",
+        "key_features": [
+          "500 NFTs in 125 batches",
+          "Phase management (pre-launch, trading, blockchain)",
+          "Hold/Sell status tracking",
+          "Batch progression system"
+        ]
+      },
+      "user_model": {
+        "file": "models/User.js", 
+        "description": "User schema with NFT integration",
+        "key_features": [
+          "NFT ownership tracking",
+          "Balance management",
+          "MLM integration",
+          "Plan management (basic/premium)"
+        ]
+      }
+    },
+
+    "controllers_code": {
+      "nft_controller": {
+        "file": "controllers/nftController.js",
+        "description": "Complete NFT business logic",
+        "functions": [
+          "initializeNFTSystem - Create 500 NFTs",
+          "getNFTStatus - System status",
+          "buyPreLaunchNFT - Pre-launch buying",
+          "buyTradingNFT - Trading phase buying",
+          "sellNFT - NFT selling with distribution",
+          "getMarketplace - Available NFTs",
+          "getMyNFTs - User's NFTs",
+          "stakeNFT - NFT staking",
+          "burnNFT - Blockchain phase"
+        ]
+      },
+      "auth_controller": {
+        "file": "controllers/authController.js",
+        "description": "Authentication and user management",
+        "functions": [
+          "register - User registration",
+          "login - User/Admin login",
+          "getAllUsers - Get all users"
+        ]
+      }
+    },
+
+    "routes_code": {
+      "nft_routes": {
+        "file": "routes/nft.js",
+        "endpoints": [
+          "POST /initialize - Create 500 NFTs",
+          "GET /status - System status",
+          "GET /marketplace - Available NFTs",
+          "POST /buy-prelaunch - Buy pre-launch NFT",
+          "POST /buy-trading - Buy trading NFTs",
+          "DELETE /sell/:nftId - Sell NFT",
+          "GET /my-nfts - User's NFTs",
+          "POST /stake - Stake NFT",
+          "POST /burn - Burn NFT"
+        ]
+      },
+      "admin_routes": {
+        "file": "routes/admin.js",
+        "endpoints": [
+          "GET /nfts - All NFTs (admin view)",
+          "GET /user/:userId/nfts - User's NFTs",
+          "PATCH /users/:userId/freeze - Freeze user",
+          "GET /company-balance - Company earnings",
+          "GET /company-transactions - Company transactions"
+        ]
+      }
+    },
+
+    "middleware_code": {
+      "auth_middleware": {
+        "file": "middleware/auth.js",
+        "description": "JWT token verification",
+        "features": [
+          "User token verification",
+          "Admin token verification",
+          "Role-based access control"
+        ]
+      }
+    },
+
+    "api_endpoints_summary": {
+      "admin_apis": {
+        "nft_management": [
+          "POST /api/nft/initialize",
+          "GET /api/nft/status",
+          "GET /api/admin/nfts",
+          "POST /api/nft/launch-blockchain"
+        ],
+        "user_management": [
+          "GET /api/admin/user/:userId/nfts",
+          "PATCH /api/admin/users/:userId/freeze",
+          "PATCH /api/admin/users/:userId/trading"
+        ],
+        "financial": [
+          "GET /api/admin/company-balance",
+          "GET /api/admin/company-transactions"
+        ]
+      },
+      "user_apis": {
+        "marketplace": [
+          "GET /api/nft/marketplace",
+          "POST /api/nft/buy-prelaunch",
+          "POST /api/nft/buy-trading"
+        ],
+        "my_nfts": [
+          "GET /api/nft/my-nfts",
+          "DELETE /api/nft/sell/:nftId",
+          "POST /api/nft/stake",
+          "POST /api/nft/burn"
+        ]
+      },
+      "auth_apis": [
+        "POST /api/auth/register",
+        "POST /api/auth/login",
+        "GET /api/auth/Getuser"
+      ]
+    },
+
+    "key_business_logic": {
+      "nft_creation": {
+        "process": "Admin calls /api/nft/initialize",
+        "result": "500 NFTs created in 125 batches",
+        "batch_system": "Only current batch active, next unlocks when current sells out"
+      },
+      "pre_launch_buying": {
+        "price": "$10 per NFT",
+        "limit": "Max 2 NFTs per user",
+        "progression": "Batch-wise unlock system"
+      },
+      "trading_phase": {
+        "mechanism": "Buy $20 → Get 2 NFTs (1 Hold + 1 Sell)",
+        "selling": "Sell for $20 → 40% user, 40% company, 20% parents"
+      },
+      "mlm_distribution": {
+        "parent_bonus": "20% of sale divided among all parents",
+        "levels": "Up to 10 levels",
+        "equal_share": "Each parent gets equal share"
+      }
+    },
+
+    "database_collections": {
+      "nfts": {
+        "fields": ["nftId", "batchId", "userId", "status", "holdStatus", "buyPrice", "sellPrice"],
+        "total_records": "500 NFTs"
+      },
+      "nftsystems": {
+        "fields": ["currentPhase", "currentBatch", "preLaunchSettings", "tradingSettings"],
+        "total_records": "1 system record"
+      },
+      "nftbatches": {
+        "fields": ["batchNumber", "totalNFTs", "soldNFTs", "isActive", "isCompleted"],
+        "total_records": "125 batch records"
+      },
+      "users": {
+        "fields": ["name", "email", "balance", "nfts", "isActive", "currentPlan"],
+        "includes": "Admin and regular users"
+      },
+      "transactions": {
+        "fields": ["userId", "type", "amount", "status", "description"],
+        "types": ["nft_purchase", "nft_sale", "company_earning", "referral_bonus"]
+      }
+    },
+
+    "file_locations": {
+      "backend_root": "c:\\Users\\vivek chaurasiya\\Desktop\\NPT\\Fornted\\backend2\\backend",
+      "models": "models/",
+      "controllers": "controllers/",
+      "routes": "routes/",
+      "middleware": "middleware/",
+      "collections": "*.postman_collection.json"
+    },
+
+    "access_instructions": {
+      "view_code": [
+        "1. Navigate to backend folder",
+        "2. Open specific files in your IDE",
+        "3. All code is in JavaScript/Node.js"
+      ],
+      "test_apis": [
+        "1. Import Postman collection",
+        "2. Start server: npm start",
+        "3. Use admin credentials: admin@growtradenfts.com / admin123"
+      ],
+      "modify_code": [
+        "1. Edit controller files for business logic",
+        "2. Edit route files for API endpoints",
+        "3. Edit model files for database schema"
+      ]
+    },
+
+    "complete_flow_summary": {
+      "step_1": "Admin creates account and logs in",
+      "step_2": "Admin calls /api/nft/initialize to create 500 NFTs",
+      "step_3": "Users register and login",
+      "step_4": "Users view marketplace /api/nft/marketplace",
+      "step_5": "Users buy NFTs /api/nft/buy-prelaunch",
+      "step_6": "System progresses through batches automatically",
+      "step_7": "Trading phase: users buy/sell NFTs",
+      "step_8": "MLM distribution to parents on sales",
+      "step_9": "Blockchain phase: burn NFTs for tokens"
+    }
+  }
+}

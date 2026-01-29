@@ -1,0 +1,139 @@
+{
+  "api_endpoints": {
+    "user_stats": {
+      "url": "GET /api/mlm/user-stats/:userId",
+      "description": "Sirf count chahiye to ye use karo",
+      "example_response": {
+        "success": true,
+        "data": {
+          "userId": "64a1b2c3d4e5f6789012345",
+          "userName": "Vivek Chaurasiya",
+          "parentCount": 2,
+          "directChildren": 5,
+          "totalDownline": 15
+        }
+      }
+    },
+    
+    "complete_tree": {
+      "url": "GET /api/mlm/user-tree/:userId",
+      "description": "Parent aur children ka name + ID chahiye to ye use karo",
+      "example_response": {
+        "success": true,
+        "data": {
+          "user": {
+            "name": "Vivek Chaurasiya",
+            "email": "vivek@example.com",
+            "referralCode": "VIV123"
+          },
+          "upline": [
+            {
+              "level": 1,
+              "name": "Parent 1 Name",
+              "email": "parent1@example.com",
+              "referralCode": "PAR001"
+            },
+            {
+              "level": 2,
+              "name": "Parent 2 Name", 
+              "email": "parent2@example.com",
+              "referralCode": "PAR002"
+            }
+          ],
+          "downline": [
+            {
+              "level": 1,
+              "name": "Child 1 Name",
+              "email": "child1@example.com",
+              "referralCode": "CHI001",
+              "children": [
+                {
+                  "level": 2,
+                  "name": "Grandchild 1",
+                  "email": "grandchild1@example.com",
+                  "referralCode": "GRA001"
+                }
+              ]
+            },
+            {
+              "level": 1,
+              "name": "Child 2 Name",
+              "email": "child2@example.com", 
+              "referralCode": "CHI002",
+              "children": []
+            }
+          ],
+          "stats": {
+            "parentCount": 2,
+            "directChildren": 2,
+            "totalDownline": 3
+          }
+        }
+      }
+    },
+
+    "all_hierarchy": {
+      "url": "GET /api/mlm/hierarchy",
+      "description": "Sabka data chahiye to ye use karo",
+      "example_response": {
+        "success": true,
+        "data": {
+          "hierarchy": [
+            {
+              "id": "64a1b2c3d4e5f6789012345",
+              "name": "Vivek Chaurasiya",
+              "email": "vivek@example.com",
+              "referralCode": "VIV123",
+              "parent": {
+                "name": "Parent Name",
+                "email": "parent@example.com",
+                "referralCode": "PAR001"
+              },
+              "children": [
+                {
+                  "name": "Child 1",
+                  "email": "child1@example.com",
+                  "referralCode": "CHI001"
+                },
+                {
+                  "name": "Child 2", 
+                  "email": "child2@example.com",
+                  "referralCode": "CHI002"
+                }
+              ],
+              "hasParent": true,
+              "childrenCount": 2,
+              "isRootUser": false
+            }
+          ],
+          "stats": {
+            "totalUsers": 100,
+            "activeUsers": 85,
+            "rootUsers": 10,
+            "usersWithChildren": 45
+          }
+        }
+      }
+    }
+  },
+
+  "usage_examples": {
+    "get_user_parents_children": {
+      "request": "GET /api/mlm/user-tree/64a1b2c3d4e5f6789012345",
+      "what_you_get": {
+        "parents": "upline array mein sabke name, email, referralCode",
+        "children": "downline array mein sabke name, email, referralCode", 
+        "counts": "stats object mein parentCount aur directChildren"
+      }
+    },
+    
+    "get_only_counts": {
+      "request": "GET /api/mlm/user-stats/64a1b2c3d4e5f6789012345",
+      "what_you_get": {
+        "parentCount": "Kitne parents hain",
+        "directChildren": "Direct children count",
+        "totalDownline": "Total children all levels"
+      }
+    }
+  }
+}

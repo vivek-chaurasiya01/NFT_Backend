@@ -1,0 +1,34 @@
+{
+  "contactUsAPI": {
+    "endpoint": "POST /api/contacts",
+    "url": "http://localhost:5000/api/contacts",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "requestBody": {
+      "name": "Vivek Chaurasiya",
+      "email": "vivek@example.com",
+      "phone": "9876543210",
+      "description": "NFT platform ke baare mein jaanna chahta hun"
+    },
+    "successResponse": {
+      "success": true,
+      "data": {
+        "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+        "name": "Vivek Chaurasiya",
+        "email": "vivek@example.com",
+        "phone": "9876543210",
+        "description": "NFT platform ke baare mein jaanna chahta hun",
+        "createdAt": "2024-01-15T10:30:00.000Z",
+        "updatedAt": "2024-01-15T10:30:00.000Z"
+      }
+    },
+    "errorResponse": {
+      "success": false,
+      "message": "Server error",
+      "error": "Validation failed"
+    },
+    "curlExample": "curl -X POST http://localhost:5000/api/contacts -H \"Content-Type: application/json\" -d '{\"name\":\"Vivek\",\"email\":\"vivek@test.com\",\"phone\":\"9876543210\",\"description\":\"Contact query\"}'"
+  }
+}

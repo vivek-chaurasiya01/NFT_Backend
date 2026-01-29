@@ -1,0 +1,297 @@
+{
+  "MLM_HIERARCHY_APIs": {
+    "base_url": "http://localhost:5000/api/mlm",
+    "description": "APIs to get all users parent-child relationships and MLM hierarchy",
+    
+    "endpoints": [
+      {
+        "name": "Get All Users Hierarchy",
+        "method": "GET",
+        "url": "/api/mlm/hierarchy",
+        "description": "सभी users की complete parent-child hierarchy निकालता है",
+        "auth_required": false,
+        "request": {
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "No body required"
+        },
+        "response": {
+          "success_200": {
+            "success": true,
+            "data": {
+              "hierarchy": [
+                {
+                  "id": "64f1a2b3c4d5e6f7g8h9i0j1",
+                  "name": "John Doe",
+                  "email": "john@example.com",
+                  "referralCode": "ABC123",
+                  "isActive": true,
+                  "balance": 150,
+                  "totalEarnings": 200,
+                  "joinedDate": "2024-01-15T10:30:00.000Z",
+                  "parent": {
+                    "name": "Parent Name",
+                    "email": "parent@example.com",
+                    "referralCode": "XYZ789"
+                  },
+                  "children": [
+                    {
+                      "name": "Child 1",
+                      "email": "child1@example.com",
+                      "referralCode": "DEF456",
+                      "isActive": true
+                    },
+                    {
+                      "name": "Child 2",
+                      "email": "child2@example.com",
+                      "referralCode": "GHI789",
+                      "isActive": false
+                    }
+                  ],
+                  "hasParent": true,
+                  "childrenCount": 2,
+                  "isRootUser": false
+                }
+              ],
+              "stats": {
+                "totalUsers": 100,
+                "activeUsers": 85,
+                "rootUsers": 5,
+                "usersWithChildren": 45
+              }
+            }
+          },
+          "error_500": {
+            "message": "Server error",
+            "error": "Error description"
+          }
+        },
+        "curl_example": "curl -X GET http://localhost:5000/api/mlm/hierarchy"
+      },
+      
+      {
+        "name": "Get User Complete Tree",
+        "method": "GET",
+        "url": "/api/mlm/user-tree/:userId",
+        "description": "किसी specific user के सभी parents (upline) और children (downline) निकालता है",
+        "auth_required": false,
+        "parameters": {
+          "userId": {
+            "type": "string",
+            "required": true,
+            "description": "MongoDB ObjectId of the user",
+            "example": "64f1a2b3c4d5e6f7g8h9i0j1"
+          }
+        },
+        "request": {
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "No body required"
+        },
+        "response": {
+          "success_200": {
+            "success": true,
+            "data": {
+              "user": {
+                "name": "John Doe",
+                "email": "john@example.com",
+                "referralCode": "ABC123",
+                "isActive": true
+              },
+              "upline": [
+                {
+                  "level": 1,
+                  "name": "Direct Parent",
+                  "email": "parent@example.com",
+                  "referralCode": "XYZ789",
+                  "isActive": true
+                },
+                {
+                  "level": 2,
+                  "name": "Grandparent",
+                  "email": "grandparent@example.com",
+                  "referralCode": "PQR456",
+                  "isActive": true
+                }
+              ],
+              "downline": [
+                {
+                  "level": 1,
+                  "name": "Direct Child 1",
+                  "email": "child1@example.com",
+                  "referralCode": "DEF456",
+                  "isActive": true,
+                  "children": [
+                    {
+                      "level": 2,
+                      "name": "Grandchild 1",
+                      "email": "grandchild1@example.com",
+                      "referralCode": "STU789",
+                      "isActive": false,
+                      "children": []
+                    }
+                  ]
+                }
+              ],
+              "stats": {
+                "parentCount": 2,
+                "directChildren": 1,
+                "totalDownline": 2
+              }
+            }
+          },
+          "error_404": {
+            "message": "User not found"
+          },
+          "error_500": {
+            "message": "Server error",
+            "error": "Error description"
+          }
+        },
+        "curl_example": "curl -X GET http://localhost:5000/api/mlm/user-tree/64f1a2b3c4d5e6f7g8h9i0j1"
+      },
+      
+      {
+        "name": "Get Root Users",
+        "method": "GET",
+        "url": "/api/mlm/root-users",
+        "description": "सिर्फ वो users जिनके कोई parents नहीं हैं (Root users)",
+        "auth_required": false,
+        "request": {
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "body": "No body required"
+        },
+        "response": {
+          "success_200": {
+            "success": true,
+            "data": {
+              "rootUsers": [
+                {
+                  "_id": "64f1a2b3c4d5e6f7g8h9i0j1",
+                  "name": "Root User 1",
+                  "email": "root1@example.com",
+                  "referralCode": "ROOT001",
+                  "isActive": true,
+                  "createdAt": "2024-01-01T00:00:00.000Z"
+                },
+                {
+                  "_id": "64f1a2b3c4d5e6f7g8h9i0j2",
+                  "name": "Root User 2",
+                  "email": "root2@example.com",
+                  "referralCode": "ROOT002",
+                  "isActive": false,
+                  "createdAt": "2024-01-02T00:00:00.000Z"
+                }
+              ],
+              "count": 2
+            }
+          },
+          "error_500": {
+            "message": "Server error",
+            "error": "Error description"
+          }
+        },
+        "curl_example": "curl -X GET http://localhost:5000/api/mlm/root-users"
+      }
+    ],
+    
+    "usage_examples": {
+      "javascript_fetch": {
+        "get_all_hierarchy": `
+fetch('http://localhost:5000/api/mlm/hierarchy')
+  .then(response => response.json())
+  .then(data => {
+    console.log('All Users Hierarchy:', data);
+    data.data.hierarchy.forEach(user => {
+      console.log(\`User: \${user.name}, Children: \${user.childrenCount}\`);
+    });
+  });`,
+        
+        "get_user_tree": `
+const userId = '64f1a2b3c4d5e6f7g8h9i0j1';
+fetch(\`http://localhost:5000/api/mlm/user-tree/\${userId}\`)
+  .then(response => response.json())
+  .then(data => {
+    console.log('User Tree:', data);
+    console.log('Parents:', data.data.upline.length);
+    console.log('Children:', data.data.downline.length);
+  });`,
+        
+        "get_root_users": `
+fetch('http://localhost:5000/api/mlm/root-users')
+  .then(response => response.json())
+  .then(data => {
+    console.log('Root Users:', data.data.rootUsers);
+    console.log('Total Root Users:', data.data.count);
+  });`
+      },
+      
+      "postman_collection": {
+        "info": {
+          "name": "MLM Hierarchy APIs",
+          "description": "Collection for testing MLM parent-child relationship APIs"
+        },
+        "requests": [
+          {
+            "name": "Get All Users Hierarchy",
+            "request": {
+              "method": "GET",
+              "url": "{{base_url}}/api/mlm/hierarchy"
+            }
+          },
+          {
+            "name": "Get User Complete Tree",
+            "request": {
+              "method": "GET",
+              "url": "{{base_url}}/api/mlm/user-tree/{{userId}}"
+            }
+          },
+          {
+            "name": "Get Root Users",
+            "request": {
+              "method": "GET",
+              "url": "{{base_url}}/api/mlm/root-users"
+            }
+          }
+        ]
+      }
+    },
+    
+    "data_structure_explanation": {
+      "hierarchy_object": {
+        "id": "MongoDB ObjectId of user",
+        "name": "User's full name",
+        "email": "User's email address",
+        "referralCode": "Unique referral code",
+        "isActive": "Whether user account is active",
+        "balance": "Current wallet balance",
+        "totalEarnings": "Total earnings from MLM",
+        "joinedDate": "Account creation date",
+        "parent": "Parent user info (null if root user)",
+        "children": "Array of direct children",
+        "hasParent": "Boolean - true if user has parent",
+        "childrenCount": "Number of direct children",
+        "isRootUser": "Boolean - true if no parent"
+      },
+      
+      "tree_levels": {
+        "upline": "Parents chain going up (max 10 levels)",
+        "downline": "Children tree going down (unlimited levels)",
+        "level": "Distance from current user (1 = direct, 2 = indirect, etc.)"
+      }
+    },
+    
+    "use_cases": [
+      "Admin dashboard में complete MLM tree visualization",
+      "User के सभी parents और children track करना",
+      "Commission calculation के लिए hierarchy data",
+      "MLM network analysis और reporting",
+      "Root users identification और management",
+      "Team building और recruitment tracking"
+    ]
+  }
+}

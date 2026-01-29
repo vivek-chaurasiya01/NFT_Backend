@@ -1,0 +1,674 @@
+
+{
+  "project_info": {
+    "name": "NFT MLM Backend System",
+    "version": "1.0.0",
+    "base_url": "http://localhost:5000",
+    "database": "MongoDB - growtradenfts",
+    "port": 5000,
+    "description": "Complete NFT MLM system with user management, SuperUser controls, NFT trading, and MLM functionality"
+  },
+  "authentication": {
+    "user_token": {
+      "secret": "JWT_SECRET",
+      "middleware": "auth.js",
+      "header": "Authorization: Bearer USER_TOKEN"
+    },
+    "superuser_token": {
+      "secret": "JWT_SECRET_ADMIN", 
+      "middleware": "authMiddleware.js",
+      "header": "Authorization: Bearer SUPERUSER_TOKEN"
+    }
+  },
+  "api_endpoints": {
+    "server_health": {
+      "method": "GET",
+      "endpoint": "/test",
+      "auth_required": false,
+      "description": "Server health check",
+      "response": {
+        "message": "Server is working!"
+      }
+    },
+    "authentication_apis": {
+      "user_register": {
+        "method": "POST",
+        "endpoint": "/api/auth/register",
+        "auth_required": false,
+        "request_body": {
+          "name": "string",
+          "email": "string",
+          "mobile": "string", 
+          "password": "string",
+          "walletAddress": "string",
+          "referralCode": "string (optional)",
+          "planType": "basic|premium"
+        },
+        "response": {
+          "message": "User registered successfully",
+          "token": "JWT_TOKEN",
+          "user": {
+            "id": "string",
+            "name": "string",
+            "email": "string",
+            "referralCode": "string",
+            "currentPlan": "string",
+            "balance": 0
+          }
+        }
+      },
+      "user_login": {
+        "method": "POST",
+        "endpoint": "/api/auth/login",
+        "auth_required": false,
+        "request_body": {
+          "email": "string",
+          "password": "string"
+        },
+        "response": {
+          "message": "Login successful",
+          "token": "JWT_TOKEN",
+          "user": {
+            "id": "string",
+            "name": "string",
+            "email": "string",
+            "balance": "number"
+          }
+        }
+      },
+      "get_all_users": {
+        "method": "GET",
+        "endpoint": "/api/auth/Getuser",
+        "auth_required": false,
+        "description": "Get all users (public API)",
+        "response": {
+          "success": true,
+          "data": "array of users"
+        }
+      }
+    },
+    "superuser_apis": {
+      "superuser_register": {
+        "method": "POST",
+        "endpoint": "/api/SuperAdmin/register",
+        "auth_required": false,
+        "request_body": {
+          "name": "string",
+          "email": "string",
+          "mobile": "string",
+          "cryptoWalletAddress": "string",
+          "password": "string"
+        },
+        "response": {
+          "message": "Super User created successfully",
+          "userId": "string",
+          "referralCode": "COMPANY_ROOT",
+          "companyWallet": "string"
+        }
+      },
+      "superuser_login": {
+        "method": "POST",
+        "endpoint": "/api/SuperAdmin/login",
+        "auth_required": false,
+        "request_body": {
+          "email": "string",
+          "password": "string"
+        },
+        "response": {
+          "message": "Login successful",
+          "token": "JWT_TOKEN",
+          "user": {
+            "id": "string",
+            "name": "string",
+            "email": "string",
+            "walletBalance": "number",
+            "companyBalance": "number",
+            "companyWallet": "string"
+          }
+        }
+      },
+      "company_transactions": {
+        "method": "GET",
+        "endpoint": "/api/SuperAdmin/company-transactions",
+        "auth_required": false,
+        "description": "Get company transaction history"
+      },
+      "company_balance": {
+        "method": "GET",
+        "endpoint": "/api/SuperAdmin/company-balance",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get company wallet balance"
+      },
+      "all_transactions": {
+        "method": "GET",
+        "endpoint": "/api/SuperAdmin/all-transactions",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get all system transactions"
+      },
+      "mlm_summary": {
+        "method": "GET",
+        "endpoint": "/api/SuperAdmin/mlm-summary",
+        "auth_required": false,
+        "description": "Get MLM distribution summary"
+      },
+      "complete_mlm_tree": {
+        "method": "GET",
+        "endpoint": "/api/SuperAdmin/complete-mlm-tree",
+        "auth_required": false,
+        "description": "Get complete MLM tree structure"
+      }
+    },
+    "user_management_apis": {
+      "user_profile": {
+        "method": "GET",
+        "endpoint": "/api/user/profile",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user profile information"
+      },
+      "user_dashboard": {
+        "method": "GET",
+        "endpoint": "/api/user/dashboard",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user dashboard with stats and recent transactions",
+        "response": {
+          "stats": {
+            "balance": "number",
+            "totalEarnings": "number",
+            "teamSize": "number",
+            "totalTransactions": "number",
+            "recentTransactions": "array",
+            "currentPlan": "string"
+          }
+        }
+      },
+      "user_transactions": {
+        "method": "GET",
+        "endpoint": "/api/user/transactions",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user transaction history (50 latest)",
+        "response": {
+          "transactions": "array of transaction objects"
+        }
+      },
+      "user_mlm_tree": {
+        "method": "GET",
+        "endpoint": "/api/user/mlm-tree",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user's MLM tree structure"
+      },
+      "user_mlm_earnings": {
+        "method": "GET",
+        "endpoint": "/api/user/mlm-earnings",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user's MLM earnings by level"
+      },
+      "user_team": {
+        "method": "GET",
+        "endpoint": "/api/user/team",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user's team members"
+      }
+    },
+    "nft_system_apis": {
+      "initialize_nft_system": {
+        "method": "POST",
+        "endpoint": "/api/nft/initialize",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Initialize NFT system (creates 500 NFTs in 125 batches)",
+        "response": {
+          "message": "NFT System initialized successfully",
+          "totalNFTs": 500,
+          "totalBatches": 125,
+          "batchSize": 4
+        }
+      },
+      "nft_status": {
+        "method": "GET",
+        "endpoint": "/api/nft/status",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get NFT system status and phase information"
+      },
+      "nft_marketplace": {
+        "method": "GET",
+        "endpoint": "/api/nft/marketplace",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get available NFTs in marketplace",
+        "response": {
+          "nfts": "array of available NFTs",
+          "currentBatch": "number",
+          "totalBatches": 125,
+          "batchProgress": "string",
+          "phase": "pre-launch"
+        }
+      },
+      "buy_prelaunch_nft": {
+        "method": "POST",
+        "endpoint": "/api/nft/buy-prelaunch",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Buy NFT in pre-launch phase (max 2 per user, $10 each)",
+        "response": {
+          "message": "NFT purchased successfully",
+          "nft": "NFT object",
+          "batchProgress": "string",
+          "nextBatchUnlocked": "boolean"
+        }
+      },
+      "buy_trading_nft": {
+        "method": "POST",
+        "endpoint": "/api/nft/buy-trading",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Buy trading NFT ($20 = 1 Hold + 1 Sell NFT)",
+        "response": {
+          "message": "Trading NFTs purchased successfully",
+          "nftsReceived": 2,
+          "nfts": "array of 2 NFTs",
+          "newBalance": "number"
+        }
+      },
+      "sell_nft": {
+        "method": "POST",
+        "endpoint": "/api/nft/sell/:nftId",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Sell NFT (40% user, 40% company, 20% parents)",
+        "response": {
+          "message": "NFT sold successfully",
+          "soldPrice": 20,
+          "distribution": {
+            "userShare": 8,
+            "companyShare": 8,
+            "parentShare": 4
+          },
+          "newBalance": "number"
+        }
+      },
+      "my_nfts": {
+        "method": "GET",
+        "endpoint": "/api/nft/my-nfts",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user's owned NFTs with stats",
+        "response": {
+          "nfts": "array of user NFTs",
+          "stats": {
+            "total": "number",
+            "holdNFTs": "number",
+            "sellNFTs": "number",
+            "totalProfit": "number",
+            "totalValue": "number"
+          }
+        }
+      },
+      "stake_nft": {
+        "method": "POST",
+        "endpoint": "/api/nft/stake",
+        "auth_required": true,
+        "middleware": "auth",
+        "request_body": {
+          "nftId": "string"
+        },
+        "description": "Stake NFT for rewards"
+      },
+      "burn_nft": {
+        "method": "POST",
+        "endpoint": "/api/nft/burn",
+        "auth_required": true,
+        "middleware": "auth",
+        "request_body": {
+          "nftId": "string"
+        },
+        "description": "Burn NFT permanently"
+      }
+    },
+    "wallet_apis": {
+      "activate_wallet": {
+        "method": "POST",
+        "endpoint": "/api/wallet/activate",
+        "auth_required": true,
+        "middleware": "auth",
+        "request_body": {
+          "txHash": "string",
+          "walletAddress": "string"
+        },
+        "description": "Activate user wallet after payment"
+      },
+      "wallet_balance": {
+        "method": "GET",
+        "endpoint": "/api/wallet/balance",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user wallet balance"
+      },
+      "withdraw_funds": {
+        "method": "POST",
+        "endpoint": "/api/wallet/withdraw",
+        "auth_required": true,
+        "middleware": "auth",
+        "request_body": {
+          "amount": "number",
+          "walletAddress": "string"
+        },
+        "description": "Withdraw funds from wallet"
+      }
+    },
+    "demo_payment_api": {
+      "add_demo_balance": {
+        "method": "POST",
+        "endpoint": "/api/demo/add-demo-balance",
+        "auth_required": true,
+        "middleware": "auth",
+        "request_body": {
+          "amount": "number"
+        },
+        "description": "Add demo balance for testing (real backend integration)",
+        "response": {
+          "success": true,
+          "message": "$X added to your balance successfully!",
+          "newBalance": "number",
+          "transaction": {
+            "id": "string",
+            "amount": "number",
+            "txHash": "string",
+            "type": "demo_payment",
+            "status": "completed"
+          }
+        }
+      }
+    },
+    "admin_apis": {
+      "admin_dashboard": {
+        "method": "GET",
+        "endpoint": "/api/admin/dashboard",
+        "auth_required": false,
+        "description": "Get admin dashboard stats"
+      },
+      "get_all_users_admin": {
+        "method": "GET",
+        "endpoint": "/api/admin/users",
+        "auth_required": false,
+        "description": "Get all users (admin view)"
+      },
+      "get_all_nfts_admin": {
+        "method": "GET",
+        "endpoint": "/api/admin/nfts",
+        "auth_required": false,
+        "description": "Get all NFTs with user details"
+      },
+      "create_nft_batch": {
+        "method": "POST",
+        "endpoint": "/api/admin/nft-batch",
+        "auth_required": false,
+        "request_body": {
+          "batchNumber": "number",
+          "totalNFTs": "number",
+          "basePrice": "number"
+        },
+        "description": "Create new NFT batch",
+        "response": {
+          "success": true,
+          "message": "NFT batch created",
+          "data": "batch object"
+        }
+      },
+      "unlock_nft_batch": {
+        "method": "PATCH",
+        "endpoint": "/api/admin/nft-batch/:batchId/unlock",
+        "auth_required": false,
+        "description": "Unlock NFT batch for trading"
+      },
+      "company_balance_admin": {
+        "method": "GET",
+        "endpoint": "/api/admin/company-balance",
+        "auth_required": false,
+        "description": "Get company wallet balance and breakdown"
+      },
+      "company_transactions_admin": {
+        "method": "GET",
+        "endpoint": "/api/admin/company-transactions",
+        "auth_required": false,
+        "description": "Get company transaction history"
+      },
+      "view_user_dashboard": {
+        "method": "GET",
+        "endpoint": "/api/admin/user/:userId/dashboard",
+        "auth_required": false,
+        "description": "View any user's dashboard (admin impersonation)"
+      },
+      "view_user_nfts": {
+        "method": "GET",
+        "endpoint": "/api/admin/user/:userId/nfts",
+        "auth_required": false,
+        "description": "View any user's NFTs (admin impersonation)"
+      },
+      "view_user_transactions": {
+        "method": "GET",
+        "endpoint": "/api/admin/user/:userId/transactions",
+        "auth_required": false,
+        "description": "View any user's transactions (admin impersonation)"
+      },
+      "freeze_user": {
+        "method": "PATCH",
+        "endpoint": "/api/admin/users/:userId/freeze",
+        "auth_required": false,
+        "request_body": {
+          "isFrozen": "boolean"
+        },
+        "description": "Freeze/unfreeze user account"
+      },
+      "control_trading": {
+        "method": "PATCH",
+        "endpoint": "/api/admin/users/:userId/trading",
+        "auth_required": false,
+        "request_body": {
+          "canTrade": "boolean"
+        },
+        "description": "Enable/disable user trading"
+      },
+      "control_withdrawal": {
+        "method": "PATCH",
+        "endpoint": "/api/admin/users/:userId/withdrawal",
+        "auth_required": false,
+        "request_body": {
+          "canWithdraw": "boolean"
+        },
+        "description": "Enable/disable user withdrawal"
+      }
+    },
+    "mlm_apis": {
+      "mlm_hierarchy": {
+        "method": "GET",
+        "endpoint": "/api/mlm/hierarchy",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get MLM hierarchy structure"
+      },
+      "user_mlm_tree": {
+        "method": "GET",
+        "endpoint": "/api/mlm/user/:userId/tree",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get specific user's complete MLM tree"
+      },
+      "user_mlm_stats": {
+        "method": "GET",
+        "endpoint": "/api/mlm/user/:userId/stats",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get specific user's MLM statistics"
+      },
+      "root_users": {
+        "method": "GET",
+        "endpoint": "/api/mlm/root-users",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get all root users (no referrer)"
+      }
+    },
+    "package_apis": {
+      "package_plans": {
+        "method": "GET",
+        "endpoint": "/api/package/plans",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get available package plans"
+      },
+      "upgrade_package": {
+        "method": "POST",
+        "endpoint": "/api/package/upgrade",
+        "auth_required": true,
+        "middleware": "auth",
+        "request_body": {
+          "planType": "premium"
+        },
+        "description": "Upgrade user package plan"
+      },
+      "current_package": {
+        "method": "GET",
+        "endpoint": "/api/package/current",
+        "auth_required": true,
+        "middleware": "auth",
+        "description": "Get user's current package"
+      }
+    },
+    "contact_apis": {
+      "create_contact": {
+        "method": "POST",
+        "endpoint": "/api/contacts",
+        "auth_required": false,
+        "request_body": {
+          "name": "string",
+          "email": "string",
+          "message": "string"
+        },
+        "description": "Create new contact message"
+      },
+      "get_contacts": {
+        "method": "GET",
+        "endpoint": "/api/contacts",
+        "auth_required": false,
+        "description": "Get all contact messages"
+      },
+      "get_contact_by_id": {
+        "method": "GET",
+        "endpoint": "/api/contacts/:id",
+        "auth_required": false,
+        "description": "Get specific contact message"
+      },
+      "update_contact": {
+        "method": "PUT",
+        "endpoint": "/api/contacts/:id",
+        "auth_required": false,
+        "request_body": {
+          "status": "string",
+          "response": "string"
+        },
+        "description": "Update contact message status"
+      }
+    }
+  },
+  "system_features": {
+    "nft_system": {
+      "pre_launch_phase": {
+        "total_nfts": 500,
+        "batches": 125,
+        "nfts_per_batch": 4,
+        "price_per_nft": 10,
+        "max_per_user": 2,
+        "sell_price": 20
+      },
+      "trading_phase": {
+        "price": 20,
+        "receives": "1 Hold NFT + 1 Sell NFT",
+        "hold_nft": "Cannot be sold",
+        "sell_nft": "Can be sold for $20"
+      },
+      "sell_distribution": {
+        "user_share": "40% ($8)",
+        "company_share": "40% ($8)", 
+        "parent_share": "20% ($4)",
+        "parent_levels": "Up to 10 levels"
+      }
+    },
+    "mlm_system": {
+      "registration_bonus": {
+        "parent_bonus": "$1 per level",
+        "max_levels": 10,
+        "company_share": "Remaining amount"
+      },
+      "nft_sale_bonus": {
+        "parent_distribution": "20% divided equally among all parents",
+        "max_levels": 10
+      }
+    },
+    "user_management": {
+      "plans": {
+        "basic": {
+          "price": 10,
+          "purchase_limit": 500
+        },
+        "premium": {
+          "price": 20,
+          "purchase_limit": "unlimited"
+        }
+      },
+      "wallet_features": [
+        "Balance management",
+        "Transaction history", 
+        "Demo payments",
+        "Withdrawal system"
+      ]
+    }
+  },
+  "database_models": {
+    "User": {
+      "fields": [
+        "name", "email", "mobile", "password", "walletAddress",
+        "referralCode", "referredBy", "currentPlan", "balance",
+        "totalEarnings", "teamMembers", "mlmStats", "isActive"
+      ]
+    },
+    "SuperUser": {
+      "fields": [
+        "name", "email", "mobile", "cryptoWalletAddress", 
+        "password", "referralCode", "wallet"
+      ]
+    },
+    "NFT": {
+      "fields": [
+        "userId", "nftId", "batchId", "batchPosition", "buyPrice",
+        "sellPrice", "status", "holdStatus", "phase", "profit"
+      ]
+    },
+    "Transaction": {
+      "fields": [
+        "userId", "type", "amount", "status", "description",
+        "txHash", "walletAddress", "referralLevel"
+      ]
+    }
+  },
+  "environment_variables": {
+    "required": [
+      "MONGODB_URI",
+      "JWT_SECRET", 
+      "JWT_SECRET_ADMIN",
+      "JWT_EXPIRE",
+      "COMPANY_WALLET",
+      "PORT"
+    ]
+  },
+  "total_apis": 60,
+  "last_updated": "2024-01-27"
+}
